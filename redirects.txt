@@ -1,0 +1,17 @@
+# Old Wix pages -> new pages (add more lines like these if Google shows other old addresses)
+/home              /                     301
+/about             /#about               301
+/about-us          /#about               301
+/services          /#services            301
+/our-services      /#services            301
+/contact           /#quote               301
+/contact-us        /#quote               301
+/gallery           /#results             301
+/portfolio         /#results             301
+/reviews           /#reviews             301
+/testimonials      /#reviews             301
+/snow-removal      /services/snow-removal/      301
+/lawn-care         /services/lawn-care/         301
+/landscaping       /services/landscape-design/  301
+/hardscaping       /services/patios-hardscape/  301
+/blank             /                     301

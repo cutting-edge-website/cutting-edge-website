@@ -1,0 +1,42 @@
+<div class="quote" id="quote">
+      <div id="formView">
+        <div class="fhead"><h3>Get a free quote</h3><span class="fstep" id="fstep">Step 1 of 4</span></div>
+        <div class="fbar" aria-hidden="true"><span id="fbar"></span></div>
+        <form id="quoteForm" novalidate>
+          <div class="fs" data-step="1">
+            <p class="fq">What do you need?</p>
+            <div class="checks" id="svcChecks"></div>
+            <div class="plan"><label for="q-plan"><input type="checkbox" id="q-plan"> I want a recurring weekly lawn maintenance plan</label></div>
+          </div>
+          <div class="fs" data-step="2" hidden>
+            <p class="fq">What kind of property?</p>
+            <div class="ptype" role="radiogroup" aria-label="Property type">
+              <label><input type="radio" name="ptype" value="Residential"><b>Residential</b><small>Home or rental</small></label>
+              <label><input type="radio" name="ptype" value="Commercial"><b>Commercial</b><small>Business, lot or office</small></label>
+              <label><input type="radio" name="ptype" value="HOA / community"><b>HOA</b><small>Community or condo</small></label>
+              <label><input type="radio" name="ptype" value="Municipal"><b>Municipal</b><small>City or public site</small></label>
+            </div>
+          </div>
+          <div class="fs" data-step="3" hidden>
+            <p class="fq">Where is the property?</p>
+            <div class="field"><label for="q-town">Town</label><select id="q-town"></select></div>
+            <div class="field"><label for="q-addr">Street address</label><input id="q-addr" autocomplete="street-address" placeholder="So we can look before we call"></div>
+          </div>
+          <div class="fs" data-step="4" hidden>
+            <p class="fq">How should we reach you?</p>
+            <div class="row">
+              <div class="field"><label for="q-name">Name</label><input id="q-name" autocomplete="name" required></div>
+              <div class="field"><label for="q-phone">Phone</label><input id="q-phone" type="tel" autocomplete="tel" required></div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="q-email">Email</label><input id="q-email" type="email" autocomplete="email"></div>
+              <div class="field"><label for="q-when">Best time to reach you</label><select id="q-when"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Text me instead</option></select></div>
+            </div>
+            <div class="field"><label for="q-msg">Anything we should know?</label><textarea id="q-msg" placeholder="Property size, timing, photos you can text us"></textarea></div>
+          </div>
+          <div class="fnav"><button type="button" class="btn ghost" id="fback" hidden>Back</button><button type="button" class="btn" id="fnext">Next</button><button class="btn" id="q-submit" type="submit" hidden>Request my free quote</button></div>
+          <p class="note" id="q-err" role="alert" hidden></p>
+        </form>
+      </div>
+      <div id="doneView" class="result" hidden></div>
+    </div>

@@ -1,0 +1,571 @@
+{
+ "services_list": [
+  "Landscape design",
+  "Hardscape / patio / steps",
+  "Plant & garden installation",
+  "Walkway installation",
+  "Mulch installation",
+  "Lawn maintenance",
+  "Landscape bed maintenance",
+  "Trimming",
+  "Seasonal cleanup",
+  "Leaf & debris hauling",
+  "Lawn reseeding",
+  "Pressure washing",
+  "Stump removal",
+  "Grass removal",
+  "Deck removal",
+  "Commercial snow plowing"
+ ],
+ "tabs": [
+  {
+   "t": "Lawn care",
+   "c": "Mowing with fresh stripes",
+   "d": "Weekly mowing with sharp, uniform cut lines, plus reseeding and turf restoration.",
+   "s": [
+    "Lawn maintenance",
+    "Lawn reseeding"
+   ],
+   "b": [
+    "Weekly lawn mowing",
+    "Lawn reseeding and turf restoration",
+    "Bed maintenance and weed control"
+   ],
+   "v": "/assets/video/h_mow.mp4",
+   "p": "/assets/img/908de1464c.jpg"
+  },
+  {
+   "t": "Trimming",
+   "c": "Shrub trimming",
+   "d": "Pruning and trimming for plant health, safety and structure.",
+   "s": [
+    "Trimming"
+   ],
+   "b": [
+    "Shrub, hedge and small tree trimming",
+    "Mid-season refreshes"
+   ],
+   "v": "/assets/video/h_trim.mp4",
+   "p": "/assets/img/1d5bee7399.jpg"
+  },
+  {
+   "t": "Mulch & beds",
+   "c": "Mulch delivery",
+   "d": "Bed edges redefined, mulch refreshed and seasonal flowers planted.",
+   "s": [
+    "Mulch installation",
+    "Landscape bed maintenance"
+   ],
+   "b": [
+    "Fresh mulch",
+    "Bed edging",
+    "Seasonal flowers and enhancements"
+   ],
+   "v": "/assets/video/h_mulch.mp4",
+   "p": "/assets/img/f9670e2a89.jpg"
+  },
+  {
+   "t": "Design & planting",
+   "c": "New landscape beds and plantings",
+   "d": "Concept-to-completion planning, then plants, trees and perennials installed.",
+   "s": [
+    "Landscape design",
+    "Plant & garden installation"
+   ],
+   "b": [
+    "Renderings and blueprints",
+    "Transparent, itemized quotes",
+    "Softscape installs",
+    "Landscape renovations"
+   ],
+   "v": "/assets/video/n_design.mp4",
+   "p": "/assets/img/a2dfbb2f58.jpg"
+  },
+  {
+   "t": "Patios & stone",
+   "c": "Paver patio build",
+   "d": "Paver patios, walkways, walls and decorative stone, built from the base up.",
+   "s": [
+    "Hardscape / patio / steps",
+    "Walkway installation"
+   ],
+   "b": [
+    "Paver patios and walkways",
+    "Retaining walls and garden edging",
+    "Decorative rock and stone"
+   ],
+   "v": "/assets/video/n_patio.mp4",
+   "p": "/assets/img/446e8364ff.jpg"
+  },
+  {
+   "t": "Power washing",
+   "c": "Commercial power washing",
+   "d": "Flat surfaces, siding and decks washed clean, for homes and businesses.",
+   "s": [
+    "Pressure washing"
+   ],
+   "b": [
+    "Driveways and commercial concrete",
+    "Patio and walkway cleaning and sealing",
+    "Siding and decks"
+   ],
+   "v": "/assets/video/h_grease2.mp4",
+   "p": "/assets/img/7536f16aa4.jpg"
+  },
+  {
+   "t": "Cleanups",
+   "c": "Fall leaf cleanup",
+   "d": "Spring and fall cleanups with full-property leaf removal.",
+   "s": [
+    "Seasonal cleanup",
+    "Leaf & debris hauling"
+   ],
+   "b": [
+    "Spring and fall cleanups",
+    "Leaf and debris hauling",
+    "Final pruning before winter"
+   ],
+   "v": "/assets/video/h_clear.mp4",
+   "p": "/assets/img/cdaa85d6b9.jpg"
+  },
+  {
+   "t": "Snow & ice",
+   "c": "Commercial snow plowing",
+   "d": "24/7 snow plowing and ice control with weather monitoring.",
+   "s": [
+    "Commercial snow plowing"
+   ],
+   "b": [
+    "Pre-treatment and proactive salting",
+    "Clear, timely updates on conditions"
+   ],
+   "v": "/assets/video/h_plow.mp4",
+   "p": "/assets/img/8f74b94967.jpg"
+  }
+ ],
+ "tab_keys": [
+  "lawn-care",
+  "trimming",
+  "mulch-beds",
+  "landscape-design",
+  "patios-hardscape",
+  "pressure-washing",
+  "cleanups",
+  "snow-removal"
+ ],
+ "services": [
+  {
+   "slug": "lawn-care",
+   "name": "Lawn care",
+   "h1": "Lawn Care & Weekly Mowing",
+   "lead": "Weekly mowing with clean stripes, sharp edges and beds kept tidy, for homes, HOAs and commercial sites across Cleveland's east side.",
+   "body": [
+    "Our crews run weekly routes from March through November. The same crew visits your property each week, so they learn it and you see the same faces.",
+    "We also handle reseeding and turf restoration when a lawn needs to recover."
+   ],
+   "inc": [
+    "Weekly mowing with sharp, uniform cut lines",
+    "Edging, trimming and blowing off every hard surface",
+    "Lawn reseeding and turf restoration",
+    "Bed maintenance and weed control"
+   ],
+   "faq": [
+    [
+     "When does weekly service run?",
+     "March through November. Ask us to add you to a route before spring fills up."
+    ],
+    [
+     "Do you give free estimates?",
+     "Yes. Send a request or call (216) 282-3995 and we'll look at the property and give you a price."
+    ]
+   ],
+   "line": "Weekly mowing, edging, reseeding",
+   "tab": 0,
+   "snow": false,
+   "commercial": false,
+   "hero_url": "/assets/img/towns/h1.jpg"
+  },
+  {
+   "slug": "trimming",
+   "name": "Trimming",
+   "h1": "Shrub & Hedge Trimming",
+   "lead": "Shrubs, hedges and small trees shaped clean and kept in check, for plant health and a sharp look all season.",
+   "body": [
+    "Overgrown shrubs block windows and walkways and age a property fast. We prune for structure and health, not just for looks, and clean up every clipping."
+   ],
+   "inc": [
+    "Shrub, hedge and small tree trimming",
+    "Pruning for plant health, safety and structure",
+    "Mid-season refreshes",
+    "Full cleanup and haul-away"
+   ],
+   "faq": [
+    [
+     "How often should shrubs be trimmed?",
+     "Most east-side properties look best with a spring shaping and a mid-season touch-up. We'll recommend a schedule on site."
+    ]
+   ],
+   "line": "Shrubs, hedges, small trees",
+   "tab": 1,
+   "snow": false,
+   "commercial": false,
+   "hero_url": null
+  },
+  {
+   "slug": "mulch-beds",
+   "name": "Mulch & beds",
+   "h1": "Mulch Installation & Bed Maintenance",
+   "lead": "Beds weeded, edges cut clean, fresh mulch down and seasonal color planted.",
+   "body": [
+    "Fresh mulch is the fastest way to make a property look finished. We weed and edge first so it lasts, then deliver and spread by the yard."
+   ],
+   "inc": [
+    "Weeding and bed clean-out",
+    "Crisp bed edges",
+    "Fresh mulch delivered and spread",
+    "Seasonal flowers and plant replacements"
+   ],
+   "faq": [
+    [
+     "When is the best time for mulch?",
+     "Spring is most popular, and a fall refresh keeps beds looking sharp through winter."
+    ]
+   ],
+   "line": "Weeding, edging, fresh mulch",
+   "tab": 2,
+   "snow": false,
+   "commercial": false,
+   "hero_url": "/assets/img/towns/h3.jpg"
+  },
+  {
+   "slug": "landscape-design",
+   "name": "Landscape design",
+   "h1": "Landscape Design & Installation",
+   "lead": "From concept to completion: a plan for your property, then the plants, trees, stone and beds installed by our own crews.",
+   "body": [
+    "We start with a walkthrough to understand how you use the space, then put together a design and a clear, itemized quote. Our crews install everything, so the person who planned it stays involved until the end."
+   ],
+   "inc": [
+    "Concept-to-completion planning with renderings",
+    "Transparent, itemized quotes",
+    "Plants, trees and perennials installed",
+    "Landscape renovations and seasonal redesigns"
+   ],
+   "faq": [
+    [
+     "What does a design project cost?",
+     "It depends on size and materials. We give a free on-site walkthrough and an itemized quote before any work starts."
+    ]
+   ],
+   "line": "Plans, plantings, renovations",
+   "tab": 3,
+   "snow": false,
+   "commercial": false,
+   "hero_url": "/assets/img/towns/w_boxwood.jpg"
+  },
+  {
+   "slug": "patios-hardscape",
+   "name": "Patios & hardscape",
+   "h1": "Paver Patios, Walkways & Hardscape",
+   "lead": "Paver patios, stone walkways, steps, retaining walls and decorative stone, built from the base up.",
+   "body": [
+    "A patio is only as good as what is under it. We excavate, set and compact the base, then lay and sand the pavers so the surface stays flat for years."
+   ],
+   "inc": [
+    "Paver patios and walkways",
+    "Natural stone steps and flagstone",
+    "Retaining walls and garden edging",
+    "Decorative rock and stone"
+   ],
+   "faq": [
+    [
+     "How long does a patio take?",
+     "Most residential patios take a few days once materials arrive. We'll give you a schedule with your quote."
+    ]
+   ],
+   "line": "Pavers, stone, walls",
+   "tab": 4,
+   "snow": false,
+   "commercial": false,
+   "hero_url": "/assets/img/towns/h4.jpg"
+  },
+  {
+   "slug": "pressure-washing",
+   "name": "Pressure washing",
+   "h1": "Pressure Washing for Homes & Businesses",
+   "lead": "Patios, pavers, driveways, siding and commercial concrete washed back to clean, including years of grease and grime.",
+   "body": [
+    "We use surface cleaners for even, streak-free results on flat surfaces, and we re-sand pavers after washing when they need it."
+   ],
+   "inc": [
+    "Driveways and commercial concrete",
+    "Patio and walkway cleaning and sealing",
+    "Siding and decks",
+    "Restaurant and storefront grease removal"
+   ],
+   "faq": [
+    [
+     "Do you work on commercial properties?",
+     "Yes. We clean restaurant service areas, storefronts and commercial walkways as well as homes."
+    ]
+   ],
+   "line": "Patios, drives, commercial",
+   "tab": 5,
+   "snow": false,
+   "commercial": false,
+   "hero_url": "/assets/img/towns/h5.jpg"
+  },
+  {
+   "slug": "cleanups",
+   "name": "Cleanups",
+   "h1": "Spring & Fall Cleanups",
+   "lead": "Full-property cleanups: every leaf out of the lawn and beds, final pruning, and everything hauled away.",
+   "body": [
+    "Fall cleanups protect the lawn through winter, and spring cleanups set up the whole season. We book these fast every year, so get on the schedule early."
+   ],
+   "inc": [
+    "Spring and fall cleanups",
+    "Full-property leaf removal",
+    "Leaf and debris hauling",
+    "Final pruning before winter"
+   ],
+   "faq": [
+    [
+     "When do fall cleanups run?",
+     "Usually late October into early December, depending on when the leaves come down."
+    ]
+   ],
+   "line": "Spring and fall, leaf removal",
+   "tab": 6,
+   "snow": false,
+   "commercial": false,
+   "hero_url": "/assets/img/towns/w_leaves.jpg"
+  },
+  {
+   "slug": "snow-removal",
+   "name": "Snow & ice",
+   "h1": "Commercial Snow Plowing & Ice Control",
+   "lead": "24/7 snow plowing, salting and ice management for businesses, HOAs and municipal sites, November through March.",
+   "body": [
+    "We monitor the weather and pre-treat before storms, then plow and salt to keep lots, drives and walks open. You get clear, timely updates on conditions and what we did."
+   ],
+   "inc": [
+    "24/7 plowing and ice control",
+    "Pre-treatment and proactive salting",
+    "Lots, drives and sidewalks",
+    "Clear, timely updates on conditions"
+   ],
+   "faq": [
+    [
+     "When do snow contracts start?",
+     "Service runs November through March. Sign up before the first storm so your site is on a route."
+    ],
+    [
+     "Do you serve HOAs?",
+     "Yes. We plow and salt for communities, businesses and municipal sites."
+    ]
+   ],
+   "line": "24/7 plowing and salting",
+   "tab": 7,
+   "snow": true,
+   "commercial": false,
+   "hero_url": "/assets/img/towns/w_plow.jpg"
+  },
+  {
+   "slug": "commercial-hoa",
+   "name": "Commercial & HOA",
+   "h1": "Commercial, HOA & Municipal Property Care",
+   "lead": "One team for maintenance, enhancements, power washing and snow, for HOAs, property managers, businesses and municipal sites.",
+   "body": [
+    "Eight daily crews focused on design, build, maintain and restore. Crews and equipment are matched to each property for consistent faces on site and consistent results.",
+    "Every visit is tracked with GPS and photo logs, and clients get access to our Jobber client portal. Three owners stay involved in daily operations and quality control."
+   ],
+   "inc": [
+    "Weekly grounds maintenance, March through November",
+    "Enhancements, plantings and seasonal color",
+    "Power washing for walks, lots and buildings",
+    "24/7 snow and ice control, November through March",
+    "GPS and photo logs with client portal access"
+   ],
+   "faq": [
+    [
+     "Can you take over mid-season?",
+     "Yes. We do a walkthrough, build a scope and can usually start within a few weeks."
+    ],
+    [
+     "Do you handle multiple properties?",
+     "Yes. We work with property management companies that oversee portfolios, and HOAs with large common areas."
+    ]
+   ],
+   "line": "HOAs, businesses, municipal",
+   "tab": null,
+   "snow": true,
+   "commercial": true,
+   "hero_url": null
+  }
+ ],
+ "towns": [
+  {
+   "slug": "pepper-pike",
+   "name": "Pepper Pike",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h0.jpg",
+   "side_url": "/assets/img/towns/s1.jpg",
+   "sort": 0,
+   "intro": ""
+  },
+  {
+   "slug": "orange",
+   "name": "Orange",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h1.jpg",
+   "side_url": "/assets/img/towns/q_redpatio.jpg",
+   "sort": 1,
+   "intro": ""
+  },
+  {
+   "slug": "solon",
+   "name": "Solon",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h2.jpg",
+   "side_url": "/assets/img/towns/s7.jpg",
+   "sort": 2,
+   "intro": ""
+  },
+  {
+   "slug": "shaker-heights",
+   "name": "Shaker Heights",
+   "status": "core",
+   "hero_url": "/assets/img/towns/w_autumn.jpg",
+   "side_url": "/assets/img/towns/q_circle.jpg",
+   "sort": 3,
+   "intro": ""
+  },
+  {
+   "slug": "cleveland-heights",
+   "name": "Cleveland Heights",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h4.jpg",
+   "side_url": "/assets/img/towns/q_house.jpg",
+   "sort": 4,
+   "intro": ""
+  },
+  {
+   "slug": "university-heights",
+   "name": "University Heights",
+   "status": "core",
+   "hero_url": "/assets/img/towns/w_boxwood.jpg",
+   "side_url": "/assets/img/towns/q_mower.jpg",
+   "sort": 5,
+   "intro": ""
+  },
+  {
+   "slug": "beachwood",
+   "name": "Beachwood",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h5.jpg",
+   "side_url": "/assets/img/towns/s3.jpg",
+   "sort": 6,
+   "intro": ""
+  },
+  {
+   "slug": "south-euclid",
+   "name": "South Euclid",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h7.jpg",
+   "side_url": "/assets/img/towns/q_pavers.jpg",
+   "sort": 7,
+   "intro": ""
+  },
+  {
+   "slug": "lyndhurst",
+   "name": "Lyndhurst",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h0.jpg",
+   "side_url": "/assets/img/towns/s1.jpg",
+   "sort": 8,
+   "intro": ""
+  },
+  {
+   "slug": "mayfield-heights",
+   "name": "Mayfield Heights",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h1.jpg",
+   "side_url": "/assets/img/towns/q_pond.jpg",
+   "sort": 9,
+   "intro": ""
+  },
+  {
+   "slug": "mayfield",
+   "name": "Mayfield",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h2.jpg",
+   "side_url": "/assets/img/towns/s7.jpg",
+   "sort": 10,
+   "intro": ""
+  },
+  {
+   "slug": "highland-heights",
+   "name": "Highland Heights",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h1.jpg",
+   "side_url": "/assets/img/towns/s7.jpg",
+   "sort": 11,
+   "intro": ""
+  },
+  {
+   "slug": "gates-mills",
+   "name": "Gates Mills",
+   "status": "core",
+   "hero_url": "/assets/img/towns/h7.jpg",
+   "side_url": "/assets/img/towns/q_garden.jpg",
+   "sort": 12,
+   "intro": ""
+  },
+  {
+   "slug": "mentor",
+   "name": "Mentor",
+   "status": "growing",
+   "hero_url": "/assets/img/towns/w_plow.jpg",
+   "side_url": "/assets/img/towns/q_stripes.jpg",
+   "sort": 13,
+   "intro": ""
+  },
+  {
+   "slug": "kirtland",
+   "name": "Kirtland",
+   "status": "growing",
+   "hero_url": "/assets/img/towns/w_autumn.jpg",
+   "side_url": "/assets/img/towns/q_redpatio.jpg",
+   "sort": 14,
+   "intro": ""
+  },
+  {
+   "slug": "twinsburg",
+   "name": "Twinsburg",
+   "status": "growing",
+   "hero_url": "/assets/img/towns/h7.jpg",
+   "side_url": "/assets/img/towns/q_mower.jpg",
+   "sort": 15,
+   "intro": ""
+  },
+  {
+   "slug": "macedonia",
+   "name": "Macedonia",
+   "status": "growing",
+   "hero_url": "/assets/img/towns/h0.jpg",
+   "side_url": "/assets/img/towns/q_stripes.jpg",
+   "sort": 16,
+   "intro": ""
+  },
+  {
+   "slug": "hudson",
+   "name": "Hudson",
+   "status": "growing",
+   "hero_url": "/assets/img/towns/h1.jpg",
+   "side_url": "/assets/img/towns/q_pavers.jpg",
+   "sort": 17,
+   "intro": ""
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+
+/* ---------- live-site additions ---------- */
+[hidden]{display:none!important}
+img,video{max-width:100%}
+html{-webkit-text-size-adjust:100%}
+.announce{background:var(--orange);color:#fff;font-weight:600;font-size:.92rem;text-align:center}
+.announce .wrap{padding-block:.55rem;display:flex;justify-content:center;align-items:center;gap:.4rem .9rem;flex-wrap:wrap}
+.announce a{color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+
+/* blog */
+.bloglist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem;margin-top:1.4rem}
+.bcard{display:flex;flex-direction:column;background:var(--coal);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit}
+.bcard:hover{border-color:var(--orange)}
+.bcard img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#222}
+.bcard div{padding:1rem 1.1rem 1.2rem;display:grid;gap:.35rem}
+.bcard time{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--orange);font-weight:700}
+.bcard h3{font-size:1.1rem;margin:0;line-height:1.3}
+.bcard p{margin:0;color:var(--soft);font-size:.92rem}
+.blogteaser{background:var(--coal2);padding-block:clamp(2.4rem,5vw,4rem)}
+.post{max-width:46rem;margin-inline:auto;padding-block:clamp(2.4rem,5vw,4rem)}
+.post .cover{width:100%;border-radius:14px;margin:0 0 1.4rem;aspect-ratio:16/9;object-fit:cover}
+.post h2{font-size:clamp(1.3rem,2.4vw,1.7rem);margin:2rem 0 .6rem}
+.post h3{font-size:1.15rem;margin:1.6rem 0 .5rem}
+.post p,.post li{color:#dfe1e4;font-size:1.05rem}
+.post ul,.post ol{padding-left:1.3rem}
+.post a{color:var(--orange)}
+.post .meta{color:var(--soft);font-size:.9rem;margin:-.4rem 0 1.4rem}
+.post .tags{display:flex;flex-wrap:wrap;gap:.45rem;padding:0;margin:2rem 0 0;list-style:none}
+.post .tags a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;font-size:.85rem;text-decoration:none;color:inherit}
+.townintro{font-size:1.05rem}
+@media (max-width:980px){.bloglist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.bloglist{grid-template-columns:minmax(0,1fr)}}
+.post{padding-top:7.5rem}
+@media (max-width:700px){.post{padding-top:5.5rem}}

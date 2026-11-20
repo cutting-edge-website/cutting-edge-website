@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Cutting Edge Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="card" novalidate>
+    <p class="brand">Cutting Edge <b>Admin</b></p>
+    <h1>Sign in</h1>
+    <label>Email<input id="lemail" type="email" autocomplete="username" required></label>
+    <label>Password<input id="lpass" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit" id="lbtn">Sign in</button>
+    <p class="err" id="lerr" role="alert" hidden></p>
+    <p class="muted small">Forgot your password? Reset it in Supabase: Authentication &gt; Users.</p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="topin">
+      <a class="brand" href="/" target="_blank" rel="noopener">Cutting Edge <b>Admin</b></a>
+      <div class="pub"><span id="pubState" class="pill">Site is up to date</span><button class="btn sm" type="button" id="pubBtn">Publish changes</button></div>
+      <button class="link" type="button" id="logout">Sign out</button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Admin sections">
+      <button type="button" data-v="leads">Leads</button>
+      <button type="button" data-v="announce">Announcements</button>
+      <button type="button" data-v="blog">Blog</button>
+      <button type="button" data-v="photos">Photos</button>
+      <button type="button" data-v="towns">Towns</button>
+      <button type="button" data-v="seo">SEO</button>
+      <button type="button" data-v="settings">Settings</button>
+    </nav>
+  </header>
+  <main class="main" id="view"></main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript>The admin panel needs JavaScript turned on.</noscript>
+<script src="/assets/config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
