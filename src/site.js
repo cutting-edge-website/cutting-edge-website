@@ -117,17 +117,30 @@
         list.hidden = !items.length; inp.setAttribute('aria-expanded', items.length ? 'true' : 'false');
         if (active >= 0) inp.setAttribute('aria-activedescendant', 'addr-opt-' + active); else inp.removeAttribute('aria-activedescendant');
       }
+      function fetchPhoton(q) {
+        var url = 'https://photon.komoot.io/api/?limit=8&lang=en&lat=41.5&lon=-81.5&bbox=-82.3,40.8,-80.5,42.0&q=' + encodeURIComponent(q);
+        return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) { return r.ok ? r.json() : { features: [] }; })
+          .then(function (j) { return (j.features || []).map(function (f) { return f.properties || {}; }); });
+      }
       function search(q) {
         if (ctrl && ctrl.abort) ctrl.abort();
         ctrl = window.AbortController ? new AbortController() : null;
-        var url = 'https://photon.komoot.io/api/?limit=6&lang=en&lat=41.5&lon=-81.5&bbox=-82.3,40.8,-80.5,42.0&q=' + encodeURIComponent(q);
-        fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-          if (!j || q !== lastQ) return;
+        var m = q.match(/^(\d+[a-zA-Z]?)\s+(.{2,})$/), num = m ? m[1] : '', rest = m ? m[2] : q;
+        var shape = function (props, addNum) {
           var seen = {};
-          items = (j.features || []).map(function (f) { return f.properties || {}; })
-            .filter(function (p) { return (p.state === 'Ohio' || !p.state) && (p.street || p.name) && (p.osm_key !== 'boundary'); })
-            .map(label).filter(function (x) { if (!x.line1 || seen[x.full]) return false; seen[x.full] = 1; return true; }).slice(0, 5);
-          active = -1; render();
+          return props.filter(function (p) { return (p.state === 'Ohio' || !p.state) && (p.street || p.name) && p.osm_key !== 'boundary' && p.type !== 'city' && p.type !== 'county' && p.type !== 'state'; })
+            .map(function (p) {
+              // OpenStreetMap often lacks house numbers here: keep the number the visitor typed
+              if (addNum && !p.housenumber) { p = Object.assign({}, p, { housenumber: num, street: p.street || p.name }); }
+              return label(p);
+            })
+            .filter(function (x) { if (!x.line1 || seen[x.full]) return false; seen[x.full] = 1; return true; }).slice(0, 5);
+        };
+        fetchPhoton(q).then(function (props) {
+          if (q !== lastQ) return;
+          var got = shape(props, !!num);
+          if (got.length || !num) { items = got; active = -1; render(); return; }
+          return fetchPhoton(rest).then(function (props2) { if (q !== lastQ) return; items = shape(props2, true); active = -1; render(); });
         }).catch(function () {});
       }
       inp.addEventListener('input', function () {
