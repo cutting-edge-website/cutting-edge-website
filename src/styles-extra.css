@@ -57,3 +57,6 @@ html{-webkit-text-size-adjust:100%}
 .leaflet-container a.leaflet-popup-close-button{color:#555}
 @media (max-width:700px){.livemap #svcmap{height:360px}}
 .legend li.grow b{background:#f3a07c}
+.livemap .leaflet-container svg{width:auto;height:auto;max-height:none;border:0;border-radius:0}
+.livemap .leaflet-container img{max-width:none}
+.livemap .leaflet-attribution-flag{display:none!important}

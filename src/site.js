@@ -186,6 +186,7 @@
     if (!pins.length) { if (fig) fig.hidden = true; return; }
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     var map = window.L.map(el, { scrollWheelZoom: false, dragging: !touch, tap: false, zoomControl: true, attributionControl: true });
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
@@ -197,9 +198,10 @@
       m.bindPopup(a);
       pts.push(p.c);
     });
-    map.fitBounds(pts, { padding: [26, 26] });
+    var fit = function () { map.invalidateSize(); map.fitBounds(pts, { padding: [30, 30], maxZoom: 11 }); };
+    fit(); window.addEventListener('load', fit);
     // when the map first scrolls into view, make sure it's sized right (it may have been laid out while hidden)
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { map.invalidateSize(); map.fitBounds(pts, { padding: [26, 26] }); o.disconnect(); } }).observe(el);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { fit(); o.disconnect(); } }).observe(el);
     if (touch) { var n = document.createElement('p'); n.className = 'maphint'; n.textContent = 'Use two fingers or the + / \u2212 buttons to zoom.'; fig.appendChild(n); }
   })();
 
