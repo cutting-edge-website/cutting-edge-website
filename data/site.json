@@ -100,14 +100,14 @@
   {
    "t": "Power washing",
    "c": "Commercial power washing",
-   "d": "Flat surfaces, siding and decks washed clean, for homes and businesses.",
+   "d": "Patios, drives, walks and decks washed clean, for homes and businesses.",
    "s": [
     "Pressure washing"
    ],
    "b": [
     "Driveways and commercial concrete",
     "Patio and walkway cleaning and sealing",
-    "Siding and decks"
+    "Decks"
    ],
    "v": "/assets/video/h_grease2.mp4",
    "p": "/assets/img/7536f16aa4.jpg"
@@ -341,20 +341,20 @@
    "slug": "pressure-washing",
    "name": "Pressure washing",
    "h1": "Pressure Washing for Homes & Businesses",
-   "lead": "Patios, pavers, driveways, siding and commercial concrete washed back to clean, including years of grease and grime.",
+   "lead": "Patios, pavers, driveways, decks and commercial concrete washed back to clean, including years of grease and grime.",
    "body": [
     "We use surface cleaners for even, streak-free results on flat surfaces, and we re-sand pavers after washing when they need it."
    ],
    "inc": [
     "Driveways and commercial concrete",
     "Patio and walkway cleaning and sealing",
-    "Siding and decks",
+    "Decks",
     "Restaurant and storefront grease removal"
    ],
    "faq": [
     [
      "What can you pressure wash?",
-     "Patios, walkways, driveways, steps, storefronts, parking lots and commercial service areas."
+     "Patios, walkways, driveways, steps, decks, storefronts, parking lots and commercial service areas."
     ],
     [
      "Will pressure washing damage my pavers or stone?",
@@ -473,8 +473,8 @@
    "h1": "Commercial, HOA & Municipal Property Care",
    "lead": "One team for maintenance, enhancements, power washing and snow, for HOAs, property managers, businesses and municipal sites.",
    "body": [
-    "Eight daily crews focused on design, build, maintain and restore. Crews and equipment are matched to each property for consistent faces on site and consistent results.",
-    "Every visit is tracked with GPS and photo logs, and clients get access to our Jobber client portal. Three owners stay involved in daily operations and quality control."
+    "Our crews focus on design, build, maintain and restore. Crews and equipment are matched to each property, so you see consistent faces on site and get consistent results.",
+    "Every visit is tracked with GPS and photo logs, and clients get access to our Jobber client portal for updates and records."
    ],
    "inc": [
     "Weekly grounds maintenance, March through November",
