@@ -101,3 +101,11 @@ html{-webkit-text-size-adjust:100%}
   .quote .ptype{grid-template-columns:repeat(2,minmax(0,1fr))}
   .quote form>.row{grid-template-columns:minmax(0,1fr)}
 }
+
+/* update 4: brighter hero on phones, poster behind the explorer video, stacked quote header */
+.panel .media{background:#222 center/cover no-repeat}
+@media (max-width:700px){
+  .hero::after{background:linear-gradient(180deg,rgba(6,6,7,.35) 0%,rgba(6,6,7,0) 18%,rgba(6,6,7,0) 42%,rgba(6,6,7,.55) 62%,rgba(6,6,7,.88) 82%,var(--black) 100%)}
+  .hero h1,.hero p{text-shadow:0 2px 16px rgba(0,0,0,.75)}
+  .quote .fhead{flex-direction:column;align-items:flex-start;gap:.2rem}
+}
