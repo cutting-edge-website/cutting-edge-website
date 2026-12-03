@@ -77,6 +77,35 @@ const [dbTowns, dbPosts, dbPhotos, dbSeo, dbAnn] = await Promise.all([
 const usingDb = !!dbTowns;
 console.log(usingDb ? "Loaded content from Supabase" : "Supabase not reachable: building from data/site.json");
 const TOWNS = (dbTowns && dbTowns.length ? dbTowns : SEED.towns).map((t) => ({ ...t, status: t.status === "growing" ? "growing" : "core" }));
+// map pins: known town centres; any new town added in the admin is looked up once by name (OpenStreetMap)
+const COORDS = {
+  "south-euclid": [41.5231, -81.5185], "beachwood": [41.4645, -81.5087], "cleveland-heights": [41.5200, -81.5562],
+  "university-heights": [41.4973, -81.5379], "shaker-heights": [41.4739, -81.5371], "pepper-pike": [41.4784, -81.4637],
+  "orange": [41.4495, -81.4818], "solon": [41.3898, -81.4412], "lyndhurst": [41.5200, -81.4887],
+  "mayfield-heights": [41.5192, -81.4579], "mayfield": [41.5517, -81.4393], "highland-heights": [41.5520, -81.4785],
+  "gates-mills": [41.5176, -81.4037], "mentor": [41.6662, -81.3396], "kirtland": [41.6289, -81.3615],
+  "twinsburg": [41.3126, -81.4401], "macedonia": [41.3137, -81.5085], "hudson": [41.2401, -81.4407],
+  "chagrin-falls": [41.4303, -81.3907], "akron": [41.0814, -81.5190], "aurora": [41.3176, -81.3454],
+  "willoughby": [41.6398, -81.4065], "chardon": [41.5795, -81.2087], "stow": [41.1595, -81.4404],
+  "moreland-hills": [41.4478, -81.4276], "hunting-valley": [41.4806, -81.4120], "bentleyville": [41.4128, -81.4140],
+  "richmond-heights": [41.5528, -81.5101], "euclid": [41.5931, -81.5268], "willoughby-hills": [41.5984, -81.4182],
+  "chesterland": [41.5223, -81.3379], "streetsboro": [41.2392, -81.3459], "cuyahoga-falls": [41.1339, -81.4846],
+};
+async function geocode(name) {
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${encodeURIComponent(name + ", Ohio")}`,
+      { headers: { "User-Agent": "cutting-edge-website-build (office@cuttingedgecle.com)" }, signal: AbortSignal.timeout(8000) });
+    const j = r.ok ? await r.json() : [];
+    return j[0] ? [+(+j[0].lat).toFixed(4), +(+j[0].lon).toFixed(4)] : null;
+  } catch (e) { return null; }
+}
+for (const t of TOWNS) {
+  if (COORDS[t.slug]) continue;
+  const c = await geocode(t.name);
+  if (c && c[0] > 40 && c[0] < 42.5 && c[1] > -83 && c[1] < -80) { COORDS[t.slug] = c; console.log(`Map pin found for ${t.name}`); }
+  else console.warn(`! No map pin for ${t.name} (it still appears in the town list)`);
+  await new Promise((r) => setTimeout(r, 1100));
+}
 const POSTS = dbPosts || [];
 const PHOTOS = dbPhotos || [];
 const SEO = Object.fromEntries((dbSeo || []).map((r) => [r.path, r]));
@@ -169,17 +198,41 @@ const svcGrid = (skip) => `<div class="svcgrid">${SERVICES.filter((s) => s.slug 
 const postCards = (list) => `<div class="bloglist">${list.map((p) => `<a class="bcard" href="/blog/${p.slug}/">${p.cover_url ? `<img src="${esc(p.cover_url)}" alt="" loading="lazy">` : ""}<div><time datetime="${(p.published_at || p.created_at || "").slice(0, 10)}">${fmtDate(p.published_at || p.created_at)}</time><h3>${esc(p.title)}</h3>${p.excerpt ? `<p>${esc(p.excerpt)}</p>` : ""}</div></a>`).join("")}</div>`;
 const svcHero = (s) => s.hero_url || (s.tab != null ? TABS[s.tab].p : null) || (HOME.match(/<img class="bg on"[^>]*src="([^"]+)"/) || [])[1];
 
+// ---------- "Towns we serve": real map + town list ----------
+function areaSection() {
+  const base = TOWNS.find((t) => t.slug === "south-euclid");
+  const rest = TOWNS.filter((t) => t !== base);
+  const items = (base ? [{ ...base, num: "HQ", hq: true }] : []).concat(rest.map((t, i) => ({ ...t, num: String(i + 1) })));
+  const pins = items.filter((t) => COORDS[t.slug]).map((t) => ({ n: t.name, u: townPath(t.slug), c: COORDS[t.slug], k: t.num, hq: !!t.hq, g: t.status === "growing" }));
+  const li = items.map((t) => `<li${t.hq ? ' class="hq"' : t.status === "growing" ? ' class="grow"' : ""}><a href="${townPath(t.slug)}"><b>${t.num}</b>${esc(t.name)}${t.hq ? " (our base)" : ""}</a></li>`).join("");
+  return `<section class="area" id="area"><div class="wrap">
+  <h2>Serving Cleveland's east side and Northeast Ohio</h2>
+  <span class="rule"></span>
+  <div class="areagrid">
+    <figure class="map livemap"><div id="svcmap" role="region" aria-label="Map of the towns Cutting Edge serves"></div>
+      <figcaption>Tap a pin for that town's page. Map © OpenStreetMap contributors.</figcaption></figure>
+    <div>
+      <p>Based in South Euclid. Tap a town for local details:</p>
+      <ol class="legend">${li}</ol>
+      <p>Not on the list? Call 216-282-3995 and ask.</p>
+    </div>
+  </div>
+  <script type="application/json" id="map-data">${JSON.stringify(pins).replace(/</g, "\\u003c")}</script>
+</div></section>`;
+}
+
 // ---------- home ----------
 {
   const shots = PHOTOS.filter((p) => p.kind === "work").map((p) => `<figure><img src="${esc(p.url)}" alt="${esc(p.caption || "Recent Cutting Edge work")}" loading="lazy"><figcaption>${esc(p.caption || "")}</figcaption></figure>`).join("");
   const bas = PHOTOS.filter((p) => p.kind === "before_after" && p.before_url).map((p) => `    <figure class="bafig"><div class="ba"><img src="${esc(p.url)}" alt="${esc((p.caption || "Project") + " after")}" loading="lazy"><img class="bf" src="${esc(p.before_url)}" alt="${esc((p.caption || "Project") + " before")}" loading="lazy"><input type="range" min="0" max="100" value="50" aria-label="${esc(p.caption || "Project")} before and after"><span class="hd"></span><span class="lb l">Before</span><span class="lb r">After</span></div><figcaption>${esc(p.caption || "")}</figcaption></figure>\n`).join("");
   const teaser = POSTS.length ? `<section class="blogteaser" id="blog"><div class="wrap"><h2>From our crew</h2><span class="rule"></span>${postCards(POSTS.slice(0, 3))}<p class="more" style="margin-top:1.4rem"><a class="btn ghost" href="/blog/">All posts</a></p></div></section>` : "";
-  const body = `<main id="top">\n${HOME.replace("{{QUOTE}}", QUOTE).replace("{{ADMIN_SHOTS}}", shots).replace("{{ADMIN_BA}}", bas).replace("{{BLOG_TEASER}}", teaser)}</main>
+  const body = `<main id="top">\n${HOME.replace("{{QUOTE}}", QUOTE).replace("{{ADMIN_SHOTS}}", shots).replace("{{ADMIN_BA}}", bas).replace("{{BLOG_TEASER}}", teaser).replace("{{AREA}}", areaSection())}</main>
 <script type="application/json" id="tabs-data">${JSON.stringify({ tabs: TABS, keys: SEED.tab_keys }).replace(/</g, "\\u003c")}</script>`;
   const heroImg = (HOME.match(/<img class="bg on"[^>]*src="([^"]+)"/) || [])[1];
   write("index.html", shell({ urlPath: "/", title: "Landscaping, Lawn Care & Snow Removal | Cleveland East Side | Cutting Edge",
     description: "Landscaping, lawn care, patios and commercial snow plowing for Cleveland's east side, from Cutting Edge Landscaping & Design in South Euclid, OH. Free quotes: (216) 282-3995.",
-    body, image: heroImg, jsonld: `<script type="application/ld+json">${JSONLD}</script>` }));
+    body, image: heroImg, jsonld: `<script type="application/ld+json">${JSONLD}</script>\n<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">`,
+    extraScripts: '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>' }));
   sitemap.push("/");
 }
 

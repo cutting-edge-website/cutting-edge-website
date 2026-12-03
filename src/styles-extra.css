@@ -42,3 +42,18 @@ html{-webkit-text-size-adjust:100%}
 .facts3.vals span{line-height:1.3}
 @media (max-width:700px){.facts3.vals{gap:.4rem}.facts3.vals li{padding:.6rem .55rem}.facts3.vals svg{width:22px;height:22px}.facts3.vals b{font-size:.8rem}.facts3.vals span{font-size:.62rem;letter-spacing:.03em}}
 @media (max-width:380px){.facts3.vals b{font-size:.7rem}.facts3.vals li{padding:.55rem .45rem}}
+
+/* live service-area map */
+.livemap{margin:0}
+.livemap #svcmap{height:clamp(340px,52vh,520px);width:100%;border-radius:14px;border:1px solid var(--line);background:#dfe6e9;z-index:0}
+.livemap figcaption,.maphint{font-size:.78rem;color:var(--soft);margin-top:.4rem}
+.maphint{margin:.2rem 0 0}
+.cepin{display:flex;align-items:center;justify-content:center;background:var(--orange);color:#fff;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.35);font:700 .72rem/1 Poppins,system-ui,sans-serif}
+.cepin.grow{background:#f3a07c}
+.cepin.hq{background:#fff;color:var(--orange);border-color:var(--orange);font-size:.7rem}
+.cepin span{pointer-events:none}
+.leaflet-popup-content{font:600 .95rem Poppins,system-ui,sans-serif;margin:.6rem .9rem}
+.leaflet-popup-content a{color:#c2410c;text-decoration:none}
+.leaflet-container a.leaflet-popup-close-button{color:#555}
+@media (max-width:700px){.livemap #svcmap{height:360px}}
+.legend li.grow b{background:#f3a07c}

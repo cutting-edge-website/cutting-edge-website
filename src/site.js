@@ -176,6 +176,33 @@
     else v.controls = true;
   });
 
+  /* ---------- "Towns we serve" live map (Leaflet + OpenStreetMap) ---------- */
+  (function () {
+    var el = $('svcmap'), dataEl = $('map-data');
+    if (!el || !dataEl) return;
+    var fig = el.closest('figure');
+    if (!window.L) { if (fig) fig.hidden = true; return; } // map library didn't load: the town list still works
+    var pins; try { pins = JSON.parse(dataEl.textContent); } catch (e) { pins = []; }
+    if (!pins.length) { if (fig) fig.hidden = true; return; }
+    var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    var map = window.L.map(el, { scrollWheelZoom: false, dragging: !touch, tap: false, zoomControl: true, attributionControl: true });
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    var pts = [];
+    pins.forEach(function (p) {
+      var icon = window.L.divIcon({ className: 'cepin' + (p.hq ? ' hq' : '') + (p.g ? ' grow' : ''), html: '<span>' + p.k + '</span>', iconSize: p.hq ? [38, 38] : [28, 28], iconAnchor: p.hq ? [19, 19] : [14, 14], popupAnchor: [0, -14] });
+      var m = window.L.marker(p.c, { icon: icon, title: p.n, alt: p.n, riseOnHover: true, zIndexOffset: p.hq ? 1000 : 0 }).addTo(map);
+      var a = document.createElement('a'); a.href = p.u; a.textContent = p.n + (p.hq ? ' (our base)' : '') + ' \u2192';
+      m.bindPopup(a);
+      pts.push(p.c);
+    });
+    map.fitBounds(pts, { padding: [26, 26] });
+    // when the map first scrolls into view, make sure it's sized right (it may have been laid out while hidden)
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { map.invalidateSize(); map.fitBounds(pts, { padding: [26, 26] }); o.disconnect(); } }).observe(el);
+    if (touch) { var n = document.createElement('p'); n.className = 'maphint'; n.textContent = 'Use two fingers or the + / \u2212 buttons to zoom.'; fig.appendChild(n); }
+  })();
+
   /* ---------- review QR ---------- */
   var qr = $('qr');
   if (qr && window.qrcode) { try { var qrc = window.qrcode(0, 'M'); qrc.addData(qr.getAttribute('data-url')); qrc.make(); qr.innerHTML = qrc.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) {} }
