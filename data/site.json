@@ -171,12 +171,20 @@
    ],
    "faq": [
     [
-     "When does weekly service run?",
-     "March through November. Ask us to add you to a route before spring fills up."
+     "How much does weekly lawn mowing cost?",
+     "Price depends on lawn size, slopes and obstacles. After a free walkthrough we quote a flat per-visit rate, so you always know what each cut costs."
     ],
     [
-     "Do you give free estimates?",
-     "Yes. Send a request or call (216) 282-3995 and we'll look at the property and give you a price."
+     "When does the mowing season start and end?",
+     "Weekly service runs April through November, depending on the weather."
+    ],
+    [
+     "Do I need to be home?",
+     "No. Just leave gates unlocked and pets inside. You'll get a note in your client portal when we're done."
+    ],
+    [
+     "What if it rains on my day?",
+     "We shift to the next dry day and keep you posted, so your lawn never goes two weeks without a cut."
     ]
    ],
    "line": "Weekly mowing, edging, reseeding",
@@ -201,8 +209,20 @@
    ],
    "faq": [
     [
-     "How often should shrubs be trimmed?",
-     "Most east-side properties look best with a spring shaping and a mid-season touch-up. We'll recommend a schedule on site."
+     "How often should shrubs and hedges be trimmed?",
+     "Most look best with a spring shaping and one or two touch-ups through summer."
+    ],
+    [
+     "When is the best time to trim?",
+     "Late winter to spring for most shrubs. Spring bloomers like lilac and forsythia are trimmed right after they flower."
+    ],
+    [
+     "Do you haul away the clippings?",
+     "Yes. All clippings and debris are removed, and walks and drives are blown clean before we leave."
+    ],
+    [
+     "Can trimming be added to my service schedule?",
+     "Yes. Add it to your maintenance plan and we'll book trims at the right times through the season, so you never have to call to remind us."
     ]
    ],
    "line": "Shrubs, hedges, small trees",
@@ -227,8 +247,20 @@
    ],
    "faq": [
     [
-     "When is the best time for mulch?",
-     "Spring is most popular, and a fall refresh keeps beds looking sharp through winter."
+     "How deep should mulch be?",
+     "2\u20133 inches, kept off tree trunks and plant stems. Piling mulch up against trees (\"volcano\" mulching) rots the bark."
+    ],
+    [
+     "Do you remove old mulch first?",
+     "We edge, weed and top-dress, and we remove old buildup when beds get too deep, so plants don't get smothered."
+    ],
+    [
+     "When is the best time to mulch?",
+     "Spring is most popular. A fall refresh keeps beds sharp through winter."
+    ],
+    [
+     "What mulch colors do you offer?",
+     "Triple-shredded black, double- or triple-shredded brown, and natural double-shredded bark."
     ]
    ],
    "line": "Weeding, edging, fresh mulch",
@@ -253,8 +285,12 @@
    ],
    "faq": [
     [
-     "What does a design project cost?",
-     "It depends on size and materials. We give a free on-site walkthrough and an itemized quote before any work starts."
+     "How much does landscape design cost?",
+     "It depends on size and materials. You get a free walkthrough and an itemized quote before any work starts."
+    ],
+    [
+     "Do you do the installation too?",
+     "Yes. Design, plants, beds and hardscape are all done by our crews, so you deal with one company from start to finish."
     ]
    ],
    "line": "Plans, plantings, renovations",
@@ -279,8 +315,20 @@
    ],
    "faq": [
     [
-     "How long does a patio take?",
-     "Most residential patios take a few days once materials arrive. We'll give you a schedule with your quote."
+     "How much does a paver patio cost?",
+     "It depends on size, materials and site access. Paver patios in Northeast Ohio commonly run from the thousands into the low five figures. We measure, help you choose your stone and color, and give you an exact itemized quote."
+    ],
+    [
+     "How long will a paver patio last in Ohio winters?",
+     "Built on a properly excavated, compacted base, pavers handle freeze-thaw for decades. The base is where we don't cut corners."
+    ],
+    [
+     "How long does installation take?",
+     "Most residential patios take a few days once materials arrive. We give you a schedule with your quote."
+    ],
+    [
+     "Do I need a permit?",
+     "Most ground-level patios don't, but taller retaining walls and some cities have their own rules. We check with your city before we start."
     ]
    ],
    "line": "Pavers, stone, walls",
@@ -305,8 +353,32 @@
    ],
    "faq": [
     [
+     "What can you pressure wash?",
+     "Patios, walkways, driveways, steps, storefronts, parking lots and commercial service areas."
+    ],
+    [
+     "Will pressure washing damage my pavers or stone?",
+     "No. We adjust pressure to the surface. After cleaning pavers, we re-sand the joints with polymeric sand (Gator NitroX for wet application, Techniseal Smart Sand for dry) that locks the pavers in place and helps keep weeds out. Both come in multiple colors."
+    ],
+    [
+     "Do you offer driveway or patio sealing?",
+     "Yes. We use Sikagard penetrating sealers, which soak into the surface and strengthen it while still flexing with hot and cold temperatures. They last longer than acrylic sealers, which only leave a film on top."
+    ],
+    [
+     "How often should a patio or driveway be cleaned?",
+     "Every 2\u20133 years keeps surfaces protected from Cleveland weather and looking their best."
+    ],
+    [
      "Do you work on commercial properties?",
-     "Yes. We clean restaurant service areas, storefronts and commercial walkways as well as homes."
+     "Yes: parking lots, restaurant service areas, dumpster enclosures, storefronts and commercial walkways, as well as homes."
+    ],
+    [
+     "Do you bring your own water?",
+     "No. For job completion and the safety of our crew and equipment, clients provide an outdoor water source (a standard spigot)."
+    ],
+    [
+     "How should I get ready for service?",
+     "Run any water-using appliances before we arrive so nobody's water gets interrupted, and clear furniture and obstacles from the area. We're happy to help move furniture; just let us know ahead of time."
     ]
    ],
    "line": "Patios, drives, commercial",
@@ -331,8 +403,20 @@
    ],
    "faq": [
     [
-     "When do fall cleanups run?",
-     "Usually late October into early December, depending on when the leaves come down."
+     "When do spring and fall cleanups happen?",
+     "Spring cleanups run March through April. Fall cleanups run from mid-October into December, depending on when the leaves come down and the snow starts."
+    ],
+    [
+     "What's included?",
+     "Leaf removal, debris haul-away, a final mow as needed, and cutting back perennials on request."
+    ],
+    [
+     "Do you haul everything away?",
+     "Yes, that's our standard. If you'd rather keep leaves for a compost area or a specific pile, just tell us."
+    ],
+    [
+     "Can I get more than one fall visit?",
+     "Yes. Many properties need two or three visits as the leaves drop, and we also offer weekly fall service."
     ]
    ],
    "line": "Spring and fall, leaf removal",
@@ -357,12 +441,24 @@
    ],
    "faq": [
     [
-     "When do snow contracts start?",
-     "Service runs November through March. Sign up before the first storm so your site is on a route."
+     "Do you plow residential driveways?",
+     "No. Our snow and ice management is for commercial properties, HOAs and municipal sites only."
     ],
     [
-     "Do you serve HOAs?",
-     "Yes. We plow and salt for communities, businesses and municipal sites."
+     "How do you price snow removal?",
+     "We offer seasonal contracts, per-service pricing and hybrid plans. Seasonal contracts give the most predictable budget."
+    ],
+    [
+     "At how many inches do you plow?",
+     "Our standard trigger is 2 inches. We also offer 1-inch triggers and zero-tolerance contracts; just ask."
+    ],
+    [
+     "Do you salt parking lots and walkways?",
+     "Yes. Lots and walks are treated with premium rock salt, and we offer calcium applications for walkways and decorative surfaces."
+    ],
+    [
+     "When should I sign a snow contract?",
+     "By October 31 for the upcoming season, but we're always ready to talk snow. Call us any time."
     ]
    ],
    "line": "24/7 plowing and salting",
@@ -389,12 +485,20 @@
    ],
    "faq": [
     [
-     "Can you take over mid-season?",
-     "Yes. We do a walkthrough, build a scope and can usually start within a few weeks."
+     "Do you work with property managers and HOAs?",
+     "Yes. We work with property managers and HOAs across Northeast Ohio, including portfolios with multiple sites and large common areas."
     ],
     [
-     "Do you handle multiple properties?",
-     "Yes. We work with property management companies that oversee portfolios, and HOAs with large common areas."
+     "Are you licensed and insured?",
+     "Yes. Cutting Edge is fully licensed and insured."
+    ],
+    [
+     "Can you take over mid-season?",
+     "Yes. We do a walkthrough, build a scope and start within an agreed timeframe."
+    ],
+    [
+     "How do you report on work?",
+     "Visits are GPS-tracked with photo logs, all available in your Jobber client portal."
     ]
    ],
    "line": "HOAs, businesses, municipal",
