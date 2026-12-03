@@ -68,46 +68,89 @@
     if (window.__refreshAdd) window.__refreshAdd();
   }
   if (qform) {
-    var quote = $('quote'), box = $('svcChecks'), err = $('q-err'), steps = [].slice.call(qform.querySelectorAll('.fs')),
-      fnext = $('fnext'), fback = $('fback'), fsub = $('q-submit'), fstep = $('fstep'), fbar = $('fbar'), townSel = $('q-town'), step = 1;
+    var quote = $('quote'), box = $('svcChecks'), boxMore = $('svcChecksMore'), moreBtn = $('svcMore'), err = $('q-err'), fsub = $('q-submit'), townIn = $('q-town');
     var source = quote.getAttribute('data-source') || (location.pathname === '/' ? 'home' : location.pathname);
+    var POPULAR = ['Lawn maintenance', 'Mulch installation', 'Trimming', 'Seasonal cleanup', 'Hardscape / patio / steps', 'Pressure washing'];
+    var showMore = function (open) { boxMore.hidden = !open; moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); moreBtn.textContent = open ? 'Fewer services −' : 'More services +'; };
     SERVICES.forEach(function (s, i) {
       var c = h('input', { type: 'checkbox', id: 'svc-' + i, value: s }), l = h('label', { 'for': 'svc-' + i }, [c, s]);
-      box.appendChild(l); checks[s] = c; c.addEventListener('change', sync);
+      (POPULAR.indexOf(s) >= 0 ? box : boxMore).appendChild(l); checks[s] = c; c.addEventListener('change', sync);
     });
-    townSel.appendChild(h('option', { value: '', text: 'Choose your town' }));
-    TOWN_NAMES.forEach(function (t) { townSel.appendChild(h('option', { value: t, text: t })); });
-    townSel.appendChild(h('option', { value: 'Other', text: 'Other / not listed' }));
+    moreBtn.addEventListener('click', function () { showMore(boxMore.hidden); });
     var ptypeVal = function () { var r = qform.querySelector('input[name="ptype"]:checked'); return r ? r.value : ''; };
-    var go = function (n) {
-      step = n; steps.forEach(function (s) { s.hidden = +s.getAttribute('data-step') !== n; });
-      fstep.textContent = 'Step ' + n + ' of 4'; fbar.style.width = (n * 25) + '%'; fback.hidden = n === 1; fnext.hidden = n === 4; fsub.hidden = n !== 4; err.hidden = true;
-    };
-    var bad = function (m) { err.textContent = m; err.hidden = false; };
-    fnext.addEventListener('click', function () {
-      var none = !SERVICES.some(function (c) { return checks[c].checked; }) && !$('q-plan').checked;
-      if (step === 1 && none && fnext.dataset.skip !== '1') { fnext.dataset.skip = '1'; fnext.textContent = 'Skip this step'; return bad('Pick at least one service, or skip and tell us in the notes.'); }
-      if (step === 2 && !ptypeVal()) return bad('Choose the type of property.');
-      fnext.textContent = 'Next'; delete fnext.dataset.skip; go(step + 1);
-    });
-    fback.addEventListener('click', function () { go(step - 1); });
-    qform.addEventListener('change', function (e) {
-      if (e.target.name === 'ptype' && step === 2) setTimeout(function () { go(3); }, 180);
-      if (step === 1 && fnext.dataset.skip === '1') { delete fnext.dataset.skip; fnext.textContent = 'Next'; err.hidden = true; }
-    });
+    var bad = function (m, focusEl) { err.textContent = m; err.hidden = false; if (focusEl) focusEl.focus(); };
     var preset = function (o) {
-      if (o.svc) o.svc.forEach(function (s) { if (checks[s]) checks[s].checked = true; });
+      if (o.svc) o.svc.forEach(function (s) { if (checks[s]) { checks[s].checked = true; if (boxMore.contains(checks[s])) showMore(true); } });
       if (o.type) { var r = qform.querySelector('input[name="ptype"][value="' + o.type + '"]'); if (r) r.checked = true; }
-      if (o.town) townSel.value = o.town;
-      sync(); if (o.step) go(o.step);
+      if (o.town) townIn.value = o.town;
+      sync();
     };
     window.__presetQuote = preset;
     try { preset({ svc: JSON.parse(quote.getAttribute('data-svc') || '[]'), type: quote.getAttribute('data-type'), town: quote.getAttribute('data-town') }); } catch (e) {}
+    qform.addEventListener('input', function () { err.hidden = true; });
+
+    /* address suggestions (free, OpenStreetMap via Photon); typing your own address always works too */
+    (function () {
+      var inp = $('q-addr'), list = $('addr-list'), timer = null, items = [], active = -1, lastQ = '', ctrl = null;
+      if (!inp || !list || !window.fetch) return;
+      function close() { list.hidden = true; list.innerHTML = ''; items = []; active = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+      function label(p) {
+        var line1 = [p.housenumber, p.street || (p.housenumber ? '' : p.name)].filter(Boolean).join(' ') || p.name || '';
+        var town = p.city || p.town || p.village || p.district || p.locality || '';
+        return { line1: line1, town: town, full: [line1, town, 'OH', p.postcode].filter(Boolean).join(', ').replace(', OH, ', ', OH ') };
+      }
+      function pick(i) {
+        var it = items[i]; if (!it) return;
+        inp.value = it.full;
+        var match = TOWN_NAMES.filter(function (t) { return t.toLowerCase() === (it.town || '').toLowerCase(); })[0];
+        townIn.value = match || it.town || townIn.value;
+        close();
+      }
+      function render() {
+        list.innerHTML = '';
+        items.forEach(function (it, i) {
+          var li = h('li', { id: 'addr-opt-' + i, role: 'option', 'aria-selected': i === active ? 'true' : 'false' }, [h('b', { text: it.line1 }), h('span', { text: [it.town, 'OH'].filter(Boolean).join(', ') })]);
+          li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(i); });
+          list.appendChild(li);
+        });
+        list.appendChild(h('li', { 'class': 'src', 'aria-hidden': 'true', text: 'Suggestions © OpenStreetMap' }));
+        list.hidden = !items.length; inp.setAttribute('aria-expanded', items.length ? 'true' : 'false');
+        if (active >= 0) inp.setAttribute('aria-activedescendant', 'addr-opt-' + active); else inp.removeAttribute('aria-activedescendant');
+      }
+      function search(q) {
+        if (ctrl && ctrl.abort) ctrl.abort();
+        ctrl = window.AbortController ? new AbortController() : null;
+        var url = 'https://photon.komoot.io/api/?limit=6&lang=en&lat=41.5&lon=-81.5&bbox=-82.3,40.8,-80.5,42.0&q=' + encodeURIComponent(q);
+        fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          if (!j || q !== lastQ) return;
+          var seen = {};
+          items = (j.features || []).map(function (f) { return f.properties || {}; })
+            .filter(function (p) { return (p.state === 'Ohio' || !p.state) && (p.street || p.name) && (p.osm_key !== 'boundary'); })
+            .map(label).filter(function (x) { if (!x.line1 || seen[x.full]) return false; seen[x.full] = 1; return true; }).slice(0, 5);
+          active = -1; render();
+        }).catch(function () {});
+      }
+      inp.addEventListener('input', function () {
+        var q = inp.value.trim(); clearTimeout(timer);
+        if (q.length < 4) { close(); return; }
+        timer = setTimeout(function () { lastQ = q; search(q); }, 250);
+      });
+      inp.addEventListener('keydown', function (e) {
+        if (list.hidden || !items.length) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % items.length; render(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % items.length; render(); }
+        else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(active); }
+        else if (e.key === 'Escape') close();
+      });
+      inp.addEventListener('blur', function () { setTimeout(close, 150); });
+    })();
+
     qform.addEventListener('submit', function (e) {
       e.preventDefault(); err.hidden = true;
       var d = { name: val('q-name'), phone: val('q-phone'), email: val('q-email'), type: ptypeVal(), address: val('q-addr'), town: val('q-town'), when: val('q-when'),
         services: SERVICES.filter(function (s) { return checks[s].checked; }), plan: $('q-plan').checked, message: val('q-msg') };
-      if (!d.name || !d.phone) return bad('Add your name and a phone number so we can reach you.');
+      if (!d.name) return bad('Add your name so we know who to ask for.', $('q-name'));
+      if (d.phone.replace(/\D/g, '').length < 10) return bad('Add a phone number with area code so we can call you back.', $('q-phone'));
       fsub.disabled = true; fsub.textContent = 'Sending...';
       var done = function (ok) {
         var v = $('doneView'); v.innerHTML = '';
@@ -115,13 +158,14 @@
           v.appendChild(h('h3', { text: 'Thanks, ' + d.name.split(' ')[0] + '. Your request is in.' }));
           v.appendChild(h('p', { text: "We'll call you back, usually within one business day. Need us sooner? Call " + PHONE + '.' }));
         } else {
-          var s = ['Quote request', 'Name: ' + d.name, 'Phone: ' + d.phone, 'Email: ' + (d.email || '-'), 'Property: ' + (d.type || '-'), 'Address: ' + (d.address || '-') + (d.town ? ', ' + d.town : ''),
+          var s = ['Quote request', 'Name: ' + d.name, 'Phone: ' + d.phone, 'Email: ' + (d.email || '-'), 'Property: ' + (d.type || '-'), 'Address: ' + (d.address || '-'),
             'Services: ' + (d.services.join(', ') || '-'), 'Weekly plan: ' + (d.plan ? 'yes' : 'no'), 'Notes: ' + (d.message || '-')].join('\n');
           v.appendChild(h('h3', { text: "We couldn't send that" }));
           v.appendChild(h('p', { text: 'Something went wrong on our end. Please call or text ' + PHONE + ', or copy your details below and send them to office@cuttingedgecle.com.' }));
           copyBox(s).forEach(function (n) { v.appendChild(n); });
         }
         $('formView').hidden = true; v.hidden = false;
+        try { quote.scrollIntoView({ block: 'start', behavior: noMotion ? 'auto' : 'smooth' }); } catch (x) {}
         try { if (ok && window.gtag) window.gtag('event', 'generate_lead', { form: 'quote', source: source }); } catch (x) {}
       };
       if ($('q-hp') && $('q-hp').value) return done(true); // bot
@@ -131,9 +175,8 @@
         services: d.services.join(', '), weekly_plan: d.plan ? 'yes' : 'no', message: d.message, source: source })])
         .then(function (r) { done(r[0] || r[1]); });
     });
-    go(1);
     var sb = $('snowbtn');
-    if (sb) sb.addEventListener('click', function () { preset({ svc: ['Commercial snow plowing'], type: 'Commercial', step: 3 }); quote.scrollIntoView({ behavior: noMotion ? 'auto' : 'smooth' }); });
+    if (sb) sb.addEventListener('click', function () { preset({ svc: ['Commercial snow plowing'], type: 'Commercial' }); quote.scrollIntoView({ behavior: noMotion ? 'auto' : 'smooth' }); setTimeout(function () { $('q-name').focus({ preventScroll: true }); }, 500); });
   }
 
   /* ---------- home: service explorer tabs ---------- */

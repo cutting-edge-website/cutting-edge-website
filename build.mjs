@@ -254,7 +254,7 @@ ${s.body.map((p) => `<p>${esc(p)}</p>`).join("\n")}
 <div class="pg-side">${media}<div class="sidecard"><h3>Free on-site walkthrough</h3><p>Tell us about the property and we'll schedule a walkthrough and send an itemized quote.</p><a class="btn sm" href="#quote">Start my quote</a></div></div></div>
 ${revBlock("What clients say")}
 <section class="services"><div class="wrap"><h2>Other services</h2>${svcGrid(s.slug)}</div></section>
-${quoteBlock(`Get a free quote for ${s.name.toLowerCase()}`, "Four quick steps. We call back, usually within one business day.", { svc: tab ? tab.s : ["Lawn maintenance"], type: s.commercial ? "Commercial" : "", source: s.slug })}
+${quoteBlock(`Get a free quote for ${s.name.toLowerCase()}`, "Four quick steps. We call back, usually within one business day.", { svc: tab ? tab.s : ["Lawn maintenance"], type: s.commercial || s.snow ? "Commercial" : "", source: s.slug })}
 </main>`;
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: s.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
   write(`services/${s.slug}/index.html`, shell({ urlPath: svcPath(s.slug), title: `${s.h1} in Cleveland, OH | ${SITE}`, description: `${s.lead} Free quotes: ${PHONE}.`,

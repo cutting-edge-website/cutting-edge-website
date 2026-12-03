@@ -60,3 +60,44 @@ html{-webkit-text-size-adjust:100%}
 .livemap .leaflet-container svg{width:auto;height:auto;max-height:none;border:0;border-radius:0}
 .livemap .leaflet-container img{max-width:none}
 .livemap .leaflet-attribution-flag{display:none!important}
+
+/* one-screen quote form */
+.quote .fhead{margin-bottom:.9rem}
+.quote .fstep{color:var(--muted);text-transform:none;letter-spacing:0;font-weight:600}
+.quote form>.row{margin-bottom:.7rem}
+.quote .field.addr{position:relative;margin-bottom:1rem}
+.quote .fq{font-size:1rem;margin:0 0 .5rem}
+.addrlist{position:absolute;left:0;right:0;top:100%;z-index:30;margin:.25rem 0 0;padding:.3rem 0;list-style:none;background:#fff;border:1px solid var(--lineD);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.18);max-height:290px;overflow:auto}
+.addrlist li{padding:.6rem .8rem;cursor:pointer;display:flex;flex-direction:column;gap:.1rem;min-height:44px;justify-content:center}
+.addrlist li b{font-size:.95rem;color:var(--coal)}
+.addrlist li span{font-size:.8rem;color:var(--muted)}
+.addrlist li[aria-selected=true],.addrlist li:hover{background:#fdeee7}
+.addrlist li.src{min-height:0;padding:.3rem .8rem;font-size:.68rem;color:var(--muted);cursor:default;background:none}
+.morebtn{appearance:none;background:none;border:0;padding:.55rem 0;margin:.1rem 0 .2rem;font:700 .85rem/1.2 inherit;font-family:inherit;color:var(--orange);cursor:pointer;min-height:40px}
+#svcChecksMore{margin-bottom:.6rem}
+.quote .plan{margin:.4rem 0 .9rem}
+.quote .ptype{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin-bottom:.9rem}
+.quote .ptype label{min-height:44px;padding:.55rem .3rem;align-items:center;justify-content:center;text-align:center;border-radius:999px;flex-direction:row}
+.quote .ptype b{font-size:.85rem}
+.extra{margin:0 0 1rem;border:1px solid var(--lineD);border-radius:10px;background:var(--paper)}
+.extra summary{cursor:pointer;list-style:none;padding:.75rem .9rem;font-weight:700;font-size:.9rem;color:var(--coal);min-height:44px;display:flex;align-items:center;justify-content:space-between}
+.extra summary::-webkit-details-marker{display:none}
+.extra summary::after{content:"+";color:var(--orange);font-size:1.2rem}
+.extra[open] summary::after{content:"\2212"}
+.extra>.row,.extra>.field{padding:0 .9rem}
+.extra>.field{padding-bottom:.9rem}
+.quote p.fine{margin:.7rem 0 0;font-size:.8rem;color:var(--muted);text-align:center}
+.quote #q-submit{font-size:1rem;min-height:52px}
+
+/* readability */
+.steps p{color:#3f444b}
+
+/* phones: hero shows the property, not the sky */
+@media (max-width:700px){
+  .hero{min-height:88svh}
+  .hero .bg{object-position:58% 80%}
+  .hero h1{font-size:2.65rem;line-height:1.05}
+  .hero p{font-size:1rem}
+  .quote .ptype{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quote form>.row{grid-template-columns:minmax(0,1fr)}
+}
