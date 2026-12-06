@@ -1,0 +1,313 @@
+[
+{
+"id": "s05",
+"img": "/assets/media/s05.jpg",
+"svc": [
+"snow-removal",
+"commercial-hoa"
+],
+"cap": "Plowing a commercial lot during a storm",
+"vid": "/assets/media/s05.mp4"
+},
+{
+"id": "s06",
+"img": "/assets/media/s06.jpg",
+"svc": [
+"snow-removal"
+],
+"cap": "Loading the salt truck at night before a storm",
+"vid": "/assets/media/s06.mp4"
+},
+{
+"id": "s02",
+"img": "/assets/media/s02.jpg",
+"svc": [
+"snow-removal",
+"commercial-hoa"
+],
+"cap": "Plow truck clearing a lot, snow spraying off the blade",
+"vid": "/assets/media/s02.mp4"
+},
+{
+"id": "s01",
+"img": "/assets/media/s01.jpg",
+"svc": [
+"snow-removal"
+],
+"cap": "Hood view while plowing an open lot",
+"vid": "/assets/media/s01.mp4"
+},
+{
+"id": "s04",
+"img": "/assets/media/s04.jpg",
+"svc": [
+"snow-removal"
+],
+"cap": "96,000 lbs of salt delivered ahead of the storm",
+"vid": "/assets/media/s04.mp4"
+},
+{
+"id": "s07",
+"img": "/assets/media/s07.jpg",
+"svc": [
+"snow-removal",
+"commercial-hoa"
+],
+"cap": "Cutting Edge pickup with plow and salt spreader"
+},
+{
+"id": "v07",
+"img": "/assets/media/v07.jpg",
+"svc": [
+"snow-removal"
+],
+"cap": "Sunset over a plowed and salted lot"
+},
+{
+"id": "v01",
+"img": "/assets/media/v01.jpg",
+"svc": [
+"cleanups"
+],
+"cap": "Fall leaf cleanup across a wooded lawn",
+"vid": "/assets/media/v01.mp4"
+},
+{
+"id": "v05",
+"img": "/assets/media/v05.jpg",
+"svc": [
+"cleanups"
+],
+"cap": "Blowing leaves off a lawn in the woods"
+},
+{
+"id": "v02",
+"img": "/assets/media/v02.jpg",
+"svc": [
+"lawn-care"
+],
+"cap": "Fresh mowing stripes beside a driveway",
+"vid": "/assets/media/v02.mp4"
+},
+{
+"id": "v04",
+"img": "/assets/media/v04.jpg",
+"svc": [
+"lawn-care",
+"mulch-beds"
+],
+"cap": "Striped lawn with a new tree and mulch ring",
+"vid": "/assets/media/v04.mp4"
+},
+{
+"id": "v09",
+"img": "/assets/media/v09.jpg",
+"svc": [
+"landscape-design"
+],
+"cap": "Clearing an overgrown backyard bed for a new planting",
+"vid": "/assets/media/v09.mp4"
+},
+{
+"id": "v10",
+"img": "/assets/media/v10.jpg",
+"svc": [
+"commercial-hoa",
+"trimming"
+],
+"cap": "Trimmed shrubs and mowed bank on a commercial frontage",
+"vid": "/assets/media/v10.mp4"
+},
+{
+"id": "v03",
+"img": "/assets/media/v03.jpg",
+"svc": [
+"patios-hardscape"
+],
+"cap": "Finished paver patio with stone steps and seat walls",
+"vid": "/assets/media/v03.mp4"
+},
+{
+"id": "l02",
+"img": "/assets/media/l02.jpg",
+"svc": [
+"patios-hardscape"
+],
+"cap": "New paver patio at a back door",
+"vid": "/assets/media/l02.mp4"
+},
+{
+"id": "l07",
+"img": "/assets/media/l07.jpg",
+"svc": [
+"patios-hardscape"
+],
+"cap": "Gray paver patio finished at the back door"
+},
+{
+"id": "l12",
+"img": "/assets/media/l12.jpg",
+"svc": [
+"patios-hardscape"
+],
+"cap": "Compacting a new paver patio"
+},
+{
+"id": "l13",
+"img": "/assets/media/l13.jpg",
+"svc": [
+"patios-hardscape"
+],
+"cap": "Paver patio going in behind a house"
+},
+{
+"id": "l09",
+"img": "/assets/media/l09.jpg",
+"svc": [
+"landscape-design",
+"lawn-care"
+],
+"cap": "Rock garden, plantings and landscape lighting",
+"vid": "/assets/media/l09.mp4"
+},
+{
+"id": "l19",
+"img": "/assets/media/l19.jpg",
+"svc": [
+"landscape-design"
+],
+"cap": "Circular garden bed with stone edging",
+"vid": "/assets/media/l19.mp4"
+},
+{
+"id": "l17",
+"img": "/assets/media/l17.jpg",
+"svc": [
+"pressure-washing"
+],
+"cap": "Power washing a brick paver patio",
+"vid": "/assets/media/l17.mp4"
+},
+{
+"id": "l18",
+"img": "/assets/media/l18.jpg",
+"svc": [
+"lawn-care",
+"commercial-hoa"
+],
+"cap": "Wide striped lawn on a large property",
+"vid": "/assets/media/l18.mp4"
+},
+{
+"id": "l21",
+"img": "/assets/media/l21.jpg",
+"svc": [
+"lawn-care"
+],
+"cap": "Striped front lawn on a ranch home"
+},
+{
+"id": "l04",
+"img": "/assets/media/l04.jpg",
+"svc": [
+"lawn-care"
+],
+"cap": "Stand-on mower at work"
+},
+{
+"id": "l22",
+"img": "/assets/media/l22.jpg",
+"svc": [
+"trimming"
+],
+"cap": "Shrub pruning up close",
+"vid": "/assets/media/l22.mp4"
+},
+{
+"id": "l06",
+"img": "/assets/media/l06.jpg",
+"svc": [
+"mulch-beds",
+"commercial-hoa"
+],
+"cap": "Spreading mulch along a commercial frontage",
+"vid": "/assets/media/l06.mp4"
+},
+{
+"id": "p08",
+"img": "/assets/media/p08.jpg",
+"svc": [
+"snow-removal",
+"commercial-hoa"
+],
+"cap": "Plow truck at sunset after a storm"
+},
+{
+"id": "p12",
+"img": "/assets/media/p12.jpg",
+"svc": [
+"snow-removal"
+],
+"cap": "Sunrise over a cleared, salted lot"
+},
+{
+"id": "p10",
+"img": "/assets/media/p10.jpg",
+"svc": [
+"snow-removal"
+],
+"cap": "Plowing a lot beside the woods"
+},
+{
+"id": "p05",
+"img": "/assets/media/p05.jpg",
+"svc": [
+"snow-removal"
+],
+"cap": "Night view from the loader, salt truck ready"
+},
+{
+"id": "p01",
+"img": "/assets/media/p01.jpg",
+"svc": [
+"lawn-care"
+],
+"cap": "Stand-on mower on a freshly striped lawn"
+},
+{
+"id": "p06",
+"img": "/assets/media/p06.jpg",
+"svc": [
+"cleanups"
+],
+"cap": "Fall leaf cleanup with mower and loader"
+},
+{
+"id": "p07",
+"img": "/assets/media/p07.jpg",
+"svc": [
+"patios-hardscape"
+],
+"cap": "Paver patio beside a garage"
+},
+{
+"id": "p11",
+"img": "/assets/media/p11.jpg",
+"svc": [
+"commercial-hoa"
+],
+"cap": "Crew truck and trailer on a job site"
+},
+{
+"id": "p03",
+"img": "/assets/media/p03.jpg",
+"svc": [],
+"cap": "Graffiti on a brick wall, before"
+},
+{
+"id": "p04",
+"img": "/assets/media/p04.jpg",
+"svc": [],
+"cap": "The same wall after graffiti removal"
+}
+]

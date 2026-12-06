@@ -130,7 +130,7 @@
   },
   {
    "t": "Snow & ice",
-   "c": "Commercial snow plowing",
+   "c": "Commercial snow and ice management",
    "d": "24/7 snow plowing and ice control with weather monitoring.",
    "s": [
     "Commercial snow plowing"
@@ -248,7 +248,7 @@
    "faq": [
     [
      "How deep should mulch be?",
-     "2\u20133 inches, kept off tree trunks and plant stems. Piling mulch up against trees (\"volcano\" mulching) rots the bark."
+     "2–3 inches, kept off tree trunks and plant stems. Piling mulch up against trees (\"volcano\" mulching) rots the bark."
     ],
     [
      "Do you remove old mulch first?",
@@ -366,7 +366,7 @@
     ],
     [
      "How often should a patio or driveway be cleaned?",
-     "Every 2\u20133 years keeps surfaces protected from Cleveland weather and looking their best."
+     "Every 2–3 years keeps surfaces protected from Cleveland weather and looking their best."
     ],
     [
      "Do you work on commercial properties?",
@@ -428,10 +428,11 @@
   {
    "slug": "snow-removal",
    "name": "Snow & ice",
-   "h1": "Commercial Snow Plowing & Ice Control",
-   "lead": "24/7 snow plowing, salting and ice management for businesses, HOAs and municipal sites, November through March.",
+   "h1": "Commercial Snow & Ice Management",
+   "lead": "24/7 commercial snow and ice management: plowing, salting and walkway treatment for businesses, HOAs and municipal sites, November through March. Commercial properties only.",
    "body": [
-    "We monitor the weather and pre-treat before storms, then plow and salt to keep lots, drives and walks open. You get clear, timely updates on conditions and what we did."
+    "We monitor the weather and pre-treat before storms, then plow and salt to keep lots, drives and walks open. You get clear, timely updates on conditions and what we did.",
+    "Our snow and ice management is for commercial properties only: businesses, HOAs, property managers and municipal sites. We don't plow residential driveways."
    ],
    "inc": [
     "24/7 plowing and ice control",
@@ -442,7 +443,11 @@
    "faq": [
     [
      "Do you plow residential driveways?",
-     "No. Our snow and ice management is for commercial properties, HOAs and municipal sites only."
+     "No. Our snow and ice management is for commercial properties only: businesses, HOAs, property managers and municipal sites. We don't take residential driveway accounts."
+    ],
+    [
+     "What kinds of properties do you plow?",
+     "Retail and office lots, industrial sites, HOA roads and common areas, apartment and condo communities, and municipal sites."
     ],
     [
      "How do you price snow removal?",
@@ -457,21 +462,25 @@
      "Yes. Lots and walks are treated with premium rock salt, and we offer calcium applications for walkways and decorative surfaces."
     ],
     [
+     "Where do you provide commercial snow service?",
+     "Across our service area in Cuyahoga, Lake, Geauga, Summit, Medina and Portage counties. Call 216-282-3995 to check your site."
+    ],
+    [
      "When should I sign a snow contract?",
      "By October 31 for the upcoming season, but we're always ready to talk snow. Call us any time."
     ]
    ],
-   "line": "24/7 plowing and salting",
+   "line": "24/7 commercial snow and ice",
    "tab": 7,
    "snow": true,
    "commercial": false,
-   "hero_url": "/assets/img/towns/w_plow.jpg"
+   "hero_url": "/assets/media/p08.jpg"
   },
   {
    "slug": "commercial-hoa",
    "name": "Commercial & HOA",
    "h1": "Commercial, HOA & Municipal Property Care",
-   "lead": "One team for maintenance, enhancements, power washing and snow, for HOAs, property managers, businesses and municipal sites.",
+   "lead": "One team for maintenance, enhancements, power washing and commercial snow and ice management, for HOAs, property managers, businesses and municipal sites.",
    "body": [
     "Our crews focus on design, build, maintain and restore. Crews and equipment are matched to each property, so you see consistent faces on site and get consistent results.",
     "Every visit is tracked with GPS and photo logs, and clients get access to our Jobber client portal for updates and records."
@@ -480,7 +489,7 @@
     "Weekly grounds maintenance, March through November",
     "Enhancements, plantings and seasonal color",
     "Power washing for walks, lots and buildings",
-    "24/7 snow and ice control, November through March",
+    "24/7 commercial snow and ice management, November through March",
     "GPS and photo logs with client portal access"
    ],
    "faq": [
@@ -499,6 +508,10 @@
     [
      "How do you report on work?",
      "Visits are GPS-tracked with photo logs, all available in your Jobber client portal."
+    ],
+    [
+     "Do you handle snow for our property too?",
+     "Yes. We provide 24/7 commercial snow and ice management, November through March, for the same commercial, HOA and municipal sites we maintain. We don't plow residential driveways."
     ]
    ],
    "line": "HOAs, businesses, municipal",
@@ -670,6 +683,22 @@
    "side_url": "/assets/img/towns/q_pavers.jpg",
    "sort": 17,
    "intro": ""
+  }
+ ],
+ "posts": [
+  {
+   "slug": "salt-delivery-before-the-storm",
+   "title": "96,000 lbs of salt delivered before the storm",
+   "published_at": "2026-12-05",
+   "excerpt": "Our salt storage is stocked so commercial lots and walks are covered from the first storm on.",
+   "cover_url": "/assets/media/s04.jpg",
+   "video_url": "/assets/media/s04.mp4",
+   "services": [
+    "snow-removal",
+    "commercial-hoa"
+   ],
+   "towns": [],
+   "body": "We just took delivery of 96,000 pounds of rock salt, so our storage is stocked before the next storm rolls in.\n\n## Why we stock up early\nHaving salt on hand means our trucks load up at our own yard and get straight back to work. Nobody waits on a delivery in the middle of a storm, and our commercial clients get the same response whether it's the first snow or the tenth.\n\n## What it's for\n- Pre-treating lots and walks before snow starts\n- Salting after every plow\n- Keeping entrances, sidewalks and loading areas safe\n\n## Commercial properties only\nOur snow and ice management is for businesses, HOAs, property managers and municipal sites. We don't plow residential driveways.\n\nNeed snow coverage for your property this winter? [Request a snow contract](/services/snow-removal/) or call [216-282-3995](tel:+12162823995)."
   }
  ]
 }

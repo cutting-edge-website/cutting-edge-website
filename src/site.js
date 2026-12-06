@@ -4,7 +4,7 @@
   var PHONE = '(216) 282-3995';
   var noMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SERVICES = ["Landscape design", "Hardscape / patio / steps", "Plant & garden installation", "Walkway installation", "Mulch installation", "Lawn maintenance", "Landscape bed maintenance", "Trimming", "Seasonal cleanup", "Leaf & debris hauling", "Lawn reseeding", "Pressure washing", "Stump removal", "Grass removal", "Deck removal", "Commercial snow plowing"];
-  var TOWN_NAMES = [].map.call(document.querySelectorAll('#ftown a'), function (a) { return a.textContent; });
+  var TOWN_NAMES = (window.CE_CONFIG && window.CE_CONFIG.towns) || [];
 
   function $(id) { return document.getElementById(id); }
   function h(tag, attrs, kids) {
@@ -70,10 +70,11 @@
   if (qform) {
     var quote = $('quote'), box = $('svcChecks'), boxMore = $('svcChecksMore'), moreBtn = $('svcMore'), err = $('q-err'), fsub = $('q-submit'), townIn = $('q-town');
     var source = quote.getAttribute('data-source') || (location.pathname === '/' ? 'home' : location.pathname);
-    var POPULAR = ['Lawn maintenance', 'Mulch installation', 'Trimming', 'Seasonal cleanup', 'Hardscape / patio / steps', 'Pressure washing'];
+    var POPULAR = ['Lawn maintenance', 'Mulch installation', 'Trimming', 'Seasonal cleanup', 'Hardscape / patio / steps', 'Pressure washing', 'Commercial snow plowing'];
     var showMore = function (open) { boxMore.hidden = !open; moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); moreBtn.textContent = open ? 'Fewer services −' : 'More services +'; };
     SERVICES.forEach(function (s, i) {
-      var c = h('input', { type: 'checkbox', id: 'svc-' + i, value: s }), l = h('label', { 'for': 'svc-' + i }, [c, s]);
+      var c = h('input', { type: 'checkbox', id: 'svc-' + i, value: s }), l = h('label', { 'for': 'svc-' + i }, s === 'Commercial snow plowing' ? [c, h('span', {}, [s, h('small', { text: 'Commercial properties only. No residential driveways.' })])] : [c, s]);
+      if (s === 'Commercial snow plowing') l.className = 'snowopt';
       (POPULAR.indexOf(s) >= 0 ? box : boxMore).appendChild(l); checks[s] = c; c.addEventListener('change', sync);
     });
     moreBtn.addEventListener('click', function () { showMore(boxMore.hidden); });
@@ -238,7 +239,8 @@
     if (!el || !dataEl) return;
     var fig = el.closest('figure');
     if (!window.L) { if (fig) fig.hidden = true; return; } // map library didn't load: the town list still works
-    var pins; try { pins = JSON.parse(dataEl.textContent); } catch (e) { pins = []; }
+    var data; try { data = JSON.parse(dataEl.textContent); } catch (e) { data = []; }
+    var pins = Array.isArray(data) ? data : (data.pins || []), area = Array.isArray(data) ? [] : (data.area || []);
     if (!pins.length) { if (fig) fig.hidden = true; return; }
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     var map = window.L.map(el, { scrollWheelZoom: false, dragging: !touch, tap: false, zoomControl: true, attributionControl: true });
@@ -247,10 +249,12 @@
       maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
     var pts = [];
+    if (area.length > 2) window.L.polygon(area, { color: '#f15a22', weight: 2, opacity: .8, fillColor: '#f15a22', fillOpacity: .16, interactive: false }).addTo(map);
     pins.forEach(function (p) {
-      var icon = window.L.divIcon({ className: 'cepin' + (p.hq ? ' hq' : '') + (p.g ? ' grow' : ''), html: '<span>' + p.k + '</span>', iconSize: p.hq ? [38, 38] : [28, 28], iconAnchor: p.hq ? [19, 19] : [14, 14], popupAnchor: [0, -14] });
-      var m = window.L.marker(p.c, { icon: icon, title: p.n, alt: p.n, riseOnHover: true, zIndexOffset: p.hq ? 1000 : 0 }).addTo(map);
-      var a = document.createElement('a'); a.href = p.u; a.textContent = p.n + (p.hq ? ' (our base)' : '') + ' \u2192';
+      var dot = !p.k && !p.me, sz = p.hq ? 38 : p.me ? 30 : dot ? 14 : 28;
+      var icon = window.L.divIcon({ className: 'cepin' + (p.hq ? ' hq' : '') + (p.g ? ' grow' : '') + (dot ? ' dot' : '') + (p.me ? ' me' : ''), html: '<span>' + (p.k || '') + '</span>', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2], popupAnchor: [0, -sz / 2] });
+      var m = window.L.marker(p.c, { icon: icon, title: p.n, alt: p.n, riseOnHover: true, zIndexOffset: p.me ? 2000 : p.hq ? 1000 : 0 }).addTo(map);
+      var a = document.createElement('a'); a.href = p.u; a.textContent = p.n + ' \u2192';
       m.bindPopup(a);
       pts.push(p.c);
     });

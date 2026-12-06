@@ -76,7 +76,14 @@ const [dbTowns, dbPosts, dbPhotos, dbSeo, dbAnn] = await Promise.all([
 ]);
 const usingDb = !!dbTowns;
 console.log(usingDb ? "Loaded content from Supabase" : "Supabase not reachable: building from data/site.json");
-const TOWNS = (dbTowns && dbTowns.length ? dbTowns : SEED.towns).map((t) => ({ ...t, status: t.status === "growing" ? "growing" : "core" }));
+// Every place marked Yes in the Service Cities sheet (data/cities.json) gets a page. A town edited in the admin
+// (same slug) adds its intro, photos and SEO text; a town added only in the admin is kept too.
+const CITIES = JSON.parse(read("data/cities.json")).cities;
+const MEDIA = JSON.parse(read("data/media.json"));
+const townRows = dbTowns && dbTowns.length ? dbTowns : SEED.towns;
+const rowBySlug = Object.fromEntries(townRows.map((t) => [t.slug, t]));
+const TOWNS = CITIES.map((c) => ({ ...(rowBySlug[c.slug] || {}), name: c.name, slug: c.slug, county: c.county, type: c.type, status: "core" }))
+  .concat(townRows.filter((t) => !CITIES.some((c) => c.slug === t.slug)).map((t) => ({ ...t, status: t.status === "growing" ? "growing" : "core" })));
 // map pins: known town centres; any new town added in the admin is looked up once by name (OpenStreetMap)
 const COORDS = {
   "south-euclid": [41.5231, -81.5185], "beachwood": [41.4645, -81.5087], "cleveland-heights": [41.5200, -81.5562],
@@ -99,6 +106,7 @@ async function geocode(name) {
     return j[0] ? [+(+j[0].lat).toFixed(4), +(+j[0].lon).toFixed(4)] : null;
   } catch (e) { return null; }
 }
+for (const c of CITIES) COORDS[c.slug] = c.c;
 for (const t of TOWNS) {
   if (COORDS[t.slug]) continue;
   const c = await geocode(t.name);
@@ -106,12 +114,50 @@ for (const t of TOWNS) {
   else console.warn(`! No map pin for ${t.name} (it still appears in the town list)`);
   await new Promise((r) => setTimeout(r, 1100));
 }
-const POSTS = dbPosts || [];
+const POSTS = (dbPosts || []).concat((SEED.posts || []).filter((p) => !(dbPosts || []).some((d) => d.slug === p.slug)))
+  .sort((a, b) => String(b.published_at || b.created_at).localeCompare(String(a.published_at || a.created_at)));
 const PHOTOS = dbPhotos || [];
 const SEO = Object.fromEntries((dbSeo || []).map((r) => [r.path, r]));
 const ANN = (dbAnn || []).find((a) => (!a.starts_on || a.starts_on <= today) && (!a.ends_on || a.ends_on >= today)) || null;
 const SERVICES = SEED.services, TABS = SEED.tabs;
 const SVC = Object.fromEntries(SERVICES.map((s) => [s.slug, s]));
+
+// ---------- geography: distance from our base, counties, shaded service area ----------
+const HQ = COORDS["south-euclid"];
+const toR = (x) => (x * Math.PI) / 180;
+const miles = (a, b) => { const h = Math.sin(toR(b[0] - a[0]) / 2) ** 2 + Math.cos(toR(a[0])) * Math.cos(toR(b[0])) * Math.sin(toR(b[1] - a[1]) / 2) ** 2; return 2 * 3958.8 * Math.asin(Math.sqrt(h)); };
+const heading = (a, b) => { const ang = (Math.atan2(b[0] - a[0], (b[1] - a[1]) * Math.cos(toR(a[0]))) * 180 / Math.PI + 360) % 360; return ["east", "northeast", "north", "northwest", "west", "southwest", "south", "southeast"][Math.round(ang / 45) % 8]; };
+const COUNTY_ORDER = ["Cuyahoga", "Lake", "Geauga", "Summit", "Medina", "Portage"];
+const COUNTIES = COUNTY_ORDER.map((n) => ({ name: n, slug: slugify(n) + "-county", towns: TOWNS.filter((t) => t.county === n).sort((a, b) => a.name.localeCompare(b.name)) }))
+  .concat([{ name: "Other", slug: "other", towns: TOWNS.filter((t) => !COUNTY_ORDER.includes(t.county)) }]).filter((c) => c.towns.length);
+const nearby = (t, n) => TOWNS.filter((o) => o !== t && COORDS[o.slug]).sort((a, b) => miles(COORDS[t.slug], COORDS[a.slug]) - miles(COORDS[t.slug], COORDS[b.slug])).slice(0, n);
+// shaded area = convex hull of every town we serve, pushed out about 3 miles
+const AREA = (() => {
+  const pts = TOWNS.map((t) => COORDS[t.slug]).filter(Boolean).map(([la, lo]) => [lo, la]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (pts.length < 3) return [];
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], hi = [];
+  for (const p of pts) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of pts.slice().reverse()) { while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  const hull = lo.slice(0, -1).concat(hi.slice(0, -1));
+  const cx = hull.reduce((s, p) => s + p[0], 0) / hull.length, cy = hull.reduce((s, p) => s + p[1], 0) / hull.length;
+  return hull.map(([x, y]) => { const dx = (x - cx) * 0.77, dy = y - cy, d = Math.hypot(dx, dy) || 1; return [+(y + (dy / d) * 0.045).toFixed(4), +(x + (dx / d) * 0.045 / 0.77).toFixed(4)]; });
+})();
+const hashOf = (s) => [...String(s)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+// recent-work media (data/media.json). These clips carry location data that puts them near these towns:
+const MEDIA_NEAR = { v01: ["orange", "pepper-pike", "moreland-hills", "woodmere"], v04: ["russell-township", "south-russell", "newbury-township"], v09: ["cleveland-heights", "university-heights", "east-cleveland"], s02: ["kirtland", "willoughby-hills", "waite-hill", "willoughby"], l22: ["mayfield-heights", "pepper-pike", "lyndhurst"] };
+const mediaFor = (svc) => MEDIA.filter((m) => m.svc.includes(svc));
+const mediaFig = (m) => `<figure class="mfig">${m.vid ? `<video muted loop playsinline preload="none" poster="${esc(m.img)}" src="${esc(m.vid)}" aria-label="${esc(m.cap)}" data-autoplay></video>` : `<img src="${esc(m.img)}" alt="${esc(m.cap)}" loading="lazy">`}<figcaption>${esc(m.cap)}</figcaption></figure>`;
+const workGrid = (list) => list.length ? `<div class="mgrid">${list.map(mediaFig).join("")}</div>` : "";
+function townMedia(t) {
+  const near = MEDIA.filter((m) => (MEDIA_NEAR[m.id] || []).includes(t.slug));
+  const land = MEDIA.filter((m) => m.svc.length && !m.svc.includes("snow-removal") && !near.includes(m));
+  const snow = MEDIA.filter((m) => m.svc.includes("snow-removal") && !near.includes(m));
+  const h = hashOf(t.slug), out = near.slice(0, 2);
+  for (let i = 0; out.length < 2; i++) { const m = land[(h + i * 7) % land.length]; if (!out.includes(m)) out.push(m); }
+  if (!out.some((m) => m.svc.includes("snow-removal"))) out.push(snow[h % snow.length]); else out.push(land[(h + 3) % land.length]);
+  return out;
+}
 
 // ---------- shared pieces ----------
 const css = read("src/styles.css") + read("src/styles-extra.css");
@@ -121,7 +167,7 @@ const jsName = `site.${crypto.createHash("md5").update(siteJs + JSON.stringify(C
 const HEADER = read("src/header.html");
 const FOOTER = read("src/footer.html")
   .replace("{{FSVC}}", SERVICES.map((s) => `<li><a href="${svcPath(s.slug)}">${esc(s.name)}</a></li>`).join(""))
-  .replace("{{FTOWN}}", TOWNS.map((t) => `<li><a href="${townPath(t.slug)}">${esc(t.name)}</a></li>`).join(""));
+  .replace("{{FTOWN}}", COUNTY_ORDER.map((n) => `<li><a href="/service-area/#${slugify(n)}-county">${n} County</a></li>`).join("") + `<li><a href="/service-area/">All ${TOWNS.length} communities</a></li>`);
 const QUOTE = read("src/quote.html").replace('<form id="quoteForm" novalidate>',
   '<form id="quoteForm" novalidate><div class="hp" aria-hidden="true"><label>Leave this empty<input id="q-hp" tabindex="-1" autocomplete="off"></label></div>');
 const HOME = read("src/home.html");
@@ -193,31 +239,30 @@ function revBlock(head, filter) {
   const pick = f.concat(REVIEWS.filter((r) => !f.includes(r))).slice(0, 3);
   return `<section class="pg-revs"><div class="wrap"><h2>${esc(head)}</h2><div class="reviews rail">${pick.join("\n")}</div><p class="more"><a class="btn dark" href="${GOOGLE}">Read all reviews on Google</a></p></div></section>`;
 }
-const chips = (skip) => `<ul class="chips">${TOWNS.filter((t) => t.slug !== skip).map((t) => `<li><a href="${townPath(t.slug)}">${esc(t.name)}</a></li>`).join("")}</ul>`;
+const chips = (list) => `<ul class="chips">${list.map((t) => `<li><a href="${townPath(t.slug)}">${esc(t.name)}</a></li>`).join("")}</ul>`;
+const countyChips = () => `<ul class="chips">${COUNTIES.map((c) => `<li><a href="/service-area/#${c.slug}">${esc(c.name)}${c.name === "Other" ? "" : " County"} (${c.towns.length})</a></li>`).join("")}</ul><p class="small"><a href="/service-area/">See all ${TOWNS.length} cities, villages and townships we serve</a></p>`;
 const svcGrid = (skip) => `<div class="svcgrid">${SERVICES.filter((s) => s.slug !== skip).map((s) => `<a href="${svcPath(s.slug)}"><b>${esc(s.name)}</b><span>${esc(s.line)}</span></a>`).join("")}</div>`;
 const postCards = (list) => `<div class="bloglist">${list.map((p) => `<a class="bcard" href="/blog/${p.slug}/">${p.cover_url ? `<img src="${esc(p.cover_url)}" alt="" loading="lazy">` : ""}<div><time datetime="${(p.published_at || p.created_at || "").slice(0, 10)}">${fmtDate(p.published_at || p.created_at)}</time><h3>${esc(p.title)}</h3>${p.excerpt ? `<p>${esc(p.excerpt)}</p>` : ""}</div></a>`).join("")}</div>`;
 const svcHero = (s) => s.hero_url || (s.tab != null ? TABS[s.tab].p : null) || (HOME.match(/<img class="bg on"[^>]*src="([^"]+)"/) || [])[1];
 
-// ---------- "Towns we serve": real map + town list ----------
+// ---------- service area: shaded map + towns by county ----------
+const LEAFLET_CSS = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">';
+const LEAFLET_JS = '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>';
+const pinOf = (t, extra = {}) => ({ n: t.name + (t.slug === "south-euclid" ? " (our base)" : ""), u: townPath(t.slug), c: COORDS[t.slug], k: t.slug === "south-euclid" ? "HQ" : "", hq: t.slug === "south-euclid", ...extra });
+function mapFig(pins, label, cls = "", cap = "Shaded: where our crews work. Tap a pin for that town's page.") {
+  return `<figure class="map livemap ${cls}"><div id="svcmap" role="region" aria-label="${esc(label)}"></div><figcaption>${esc(cap)} Map &copy; OpenStreetMap contributors.</figcaption></figure>
+<script type="application/json" id="map-data">${JSON.stringify({ pins: pins.filter((p) => p.c), area: AREA }).replace(/</g, "\\u003c")}</script>`;
+}
+const allPins = () => TOWNS.map((t) => pinOf(t));
+const countyList = (c, open) => `<details class="county"${open ? " open" : ""}><summary>${esc(c.name)}${c.name === "Other" ? "" : " County"} <span>${c.towns.length}</span></summary><ul class="tlist">${c.towns.map((t) => `<li><a href="${townPath(t.slug)}">${esc(t.name)}</a></li>`).join("")}</ul></details>`;
 function areaSection() {
-  const base = TOWNS.find((t) => t.slug === "south-euclid");
-  const rest = TOWNS.filter((t) => t !== base);
-  const items = (base ? [{ ...base, num: "HQ", hq: true }] : []).concat(rest.map((t, i) => ({ ...t, num: String(i + 1) })));
-  const pins = items.filter((t) => COORDS[t.slug]).map((t) => ({ n: t.name, u: townPath(t.slug), c: COORDS[t.slug], k: t.num, hq: !!t.hq, g: t.status === "growing" }));
-  const li = items.map((t) => `<li${t.hq ? ' class="hq"' : t.status === "growing" ? ' class="grow"' : ""}><a href="${townPath(t.slug)}"><b>${t.num}</b>${esc(t.name)}${t.hq ? " (our base)" : ""}</a></li>`).join("");
   return `<section class="area" id="area"><div class="wrap">
-  <h2>Serving Cleveland's east side and Northeast Ohio</h2>
+  <h2>Serving ${TOWNS.length} communities across Northeast Ohio</h2>
   <span class="rule"></span>
-  <div class="areagrid">
-    <figure class="map livemap"><div id="svcmap" role="region" aria-label="Map of the towns Cutting Edge serves"></div>
-      <figcaption>Tap a pin for that town's page. Map © OpenStreetMap contributors.</figcaption></figure>
-    <div>
-      <p>Based in South Euclid. Tap a town for local details:</p>
-      <ol class="legend">${li}</ol>
-      <p>Not on the list? Call 216-282-3995 and ask.</p>
-    </div>
-  </div>
-  <script type="application/json" id="map-data">${JSON.stringify(pins).replace(/</g, "\\u003c")}</script>
+  <p>Based in South Euclid, with crews working in ${COUNTIES.filter((c) => c.name !== "Other").map((c) => c.name).join(", ").replace(/, ([^,]*)$/, " and $1")} counties.</p>
+  ${mapFig(allPins(), "Map of the area Cutting Edge serves", "big")}
+  <div class="counties">${COUNTIES.map((c) => countyList(c, false)).join("")}</div>
+  <p class="more" style="margin-top:1.2rem"><a class="btn ghost" href="/service-area/">See the full service area</a> <span class="small">Not listed? Call 216-282-3995 and ask.</span></p>
 </div></section>`;
 }
 
@@ -232,8 +277,7 @@ function areaSection() {
   const heroImg = (HOME.match(/<img class="bg on"[^>]*src="([^"]+)"/) || [])[1];
   write("index.html", shell({ urlPath: "/", title: "Landscaping, Lawn Care & Snow Removal | Cleveland East Side | Cutting Edge",
     description: "Landscaping, lawn care, patios and commercial snow plowing for Cleveland's east side, from Cutting Edge Landscaping & Design in South Euclid, OH. Free quotes: (216) 282-3995.",
-    body, image: heroImg, jsonld: `<script type="application/ld+json">${JSONLD}</script>\n<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">`,
-    extraScripts: '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>' }));
+    body, image: heroImg, jsonld: `<script type="application/ld+json">${JSONLD}</script>\n${LEAFLET_CSS}`, extraScripts: LEAFLET_JS }));
   sitemap.push("/");
 }
 
@@ -246,11 +290,13 @@ for (const s of SERVICES) {
   const body = `<main>
 ${hero([["Home", "/"], ["Services", "/#services"], [s.name]], s.h1, s.lead, svcHero(s), snowBtn)}
 <div class="wrap pg-body"><div>
-<h2>${esc(s.name)} on Cleveland's east side</h2>
+<h2>${esc(s.name)} across Northeast Ohio</h2>
 ${s.body.map((p) => `<p>${esc(p)}</p>`).join("\n")}
 <h2>What's included</h2><ul class="inc">${s.inc.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
 <h2>Common questions</h2><div class="faq">${s.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
-<h2>Towns we serve</h2>${chips()}
+${s.slug === "pressure-washing" ? `<h2>Graffiti removal, before and after</h2><figure class="bafig"><div class="ba"><img src="/assets/media/p04.jpg" alt="Brick wall after graffiti removal" loading="lazy"><img class="bf" src="/assets/media/p03.jpg" alt="Brick wall with graffiti, before" loading="lazy"><input type="range" min="0" max="100" value="50" aria-label="Graffiti removal before and after"><span class="hd"></span><span class="lb l">Before</span><span class="lb r">After</span></div><figcaption>Drag to compare.</figcaption></figure>` : ""}
+${mediaFor(s.slug).length ? `<h2>Recent work</h2>${workGrid(mediaFor(s.slug).slice(0, s.snow ? 8 : 6))}` : ""}
+<h2>Where we work</h2>${countyChips()}
 </div>
 <div class="pg-side">${media}<div class="sidecard"><h3>Free on-site walkthrough</h3><p>Tell us about the property and we'll schedule a walkthrough and send an itemized quote.</p><a class="btn sm" href="#quote">Start my quote</a></div></div></div>
 ${revBlock("What clients say")}
@@ -264,28 +310,84 @@ ${quoteBlock(`Get a free quote for ${s.name.toLowerCase()}`, "Four quick steps. 
 }
 
 // ---------- town pages ----------
+const TYPE_WORD = { City: "city", Village: "village", Township: "township" };
+const HERO_ROTATE = ["/assets/img/towns/h0.jpg", "/assets/img/towns/h1.jpg", "/assets/img/towns/h2.jpg", "/assets/img/towns/h3.jpg", "/assets/img/towns/h4.jpg", "/assets/img/towns/h5.jpg", "/assets/img/towns/h7.jpg", "/assets/img/towns/w_autumn.jpg", "/assets/img/towns/w_boxwood.jpg", "/assets/img/towns/w_leaves.jpg"];
+function townIntro(t, near) {
+  if (t.intro) return t.intro.split(/\n\s*\n/).map((p) => p.trim());
+  const c = COORDS[t.slug], mi = c && HQ ? Math.round(miles(HQ, c)) : null, dir = c && HQ ? heading(HQ, c) : "", h = hashOf(t.slug);
+  const kind = TYPE_WORD[t.type] || "community", cty = t.county ? `${t.county} County` : "Northeast Ohio";
+  const n = near.map((o) => o.name);
+  if (t.slug === "south-euclid") return [`South Euclid is home base. Our crews, trucks and equipment start every day here, so homes, HOAs and businesses in South Euclid are always close to a Cutting Edge crew.`,
+    `We handle weekly lawn care, trimming, mulch and beds, patios, cleanups and pressure washing here, plus 24/7 commercial snow and ice management for local businesses in winter.`];
+  const where = mi == null ? `in ${cty}` : mi < 2 ? `in ${cty}, right next to our South Euclid base` : `in ${cty}, about ${mi} miles ${dir} of our South Euclid base`;
+  const p1 = [
+    `${t.name} is a ${kind} ${where}. Our crews take care of lawns, landscape beds, patios and seasonal cleanups for homeowners here, along with commercial and HOA grounds.`,
+    `We serve homes, HOAs and businesses across ${t.name}, a ${kind} ${where}. That covers everything from weekly mowing and trimming to new paver patios and full landscape renovations.`,
+    `${t.name} is part of our regular service area ${where}. We also work in nearby ${n.slice(0, 2).join(" and ")}, so scheduling here is straightforward.`,
+  ][h % 3];
+  const p2 = [
+    `Lawn mowing runs April through November, with spring and fall cleanups on either side. In winter our trucks handle 24/7 commercial snow and ice management for businesses, HOAs and municipal sites.`,
+    `Every job starts with a free walkthrough on your property in ${t.name}. You get an itemized quote with a price for each line, so you know exactly what you are paying for before any work begins.`,
+    `For businesses, HOAs and municipal sites in ${t.name}, we offer commercial grounds maintenance from March through November and 24/7 commercial snow and ice management in winter, all from one team.`,
+  ][(h >> 3) % 3];
+  return [p1, p2];
+}
 for (const t of TOWNS) {
   const title = `Landscaping & Lawn Care in ${t.name}, OH`;
   const lead = t.status === "core"
-    ? `Lawn care, landscape design, patios, cleanups and commercial snow plowing for homes, HOAs and businesses in ${t.name}, from our base in South Euclid.`
-    : `We're growing our routes into ${t.name}. Lawn care, landscaping, patios and commercial snow plowing; send a request or call to check availability for your street.`;
-  const intro = t.intro ? t.intro.split(/\n\s*\n/).map((p) => `<p class="townintro">${esc(p.trim())}</p>`).join("\n") : "";
+    ? `Lawn care, landscape design, patios, cleanups and commercial snow and ice management for homes, HOAs and businesses in ${t.name}, from our base in South Euclid.`
+    : `We're growing our routes into ${t.name}. Lawn care, landscaping, patios and commercial snow and ice management; send a request or call to check availability for your street.`;
+  const near = nearby(t, 8);
+  const intro = townIntro(t, near).map((p) => `<p class="townintro">${esc(p)}</p>`).join("\n");
   const related = POSTS.filter((p) => (p.towns || []).includes(t.slug)).slice(0, 3);
+  const c = COORDS[t.slug], mi = c && HQ ? miles(HQ, c) : null;
+  const facts = [t.county && ["County", `${t.county} County`], t.type && ["Type", TYPE_WORD[t.type] ? TYPE_WORD[t.type][0].toUpperCase() + TYPE_WORD[t.type].slice(1) : t.type],
+    mi != null && ["From our base", t.slug === "south-euclid" ? "Home base" : `About ${Math.max(1, Math.round(mi))} miles ${heading(HQ, c)}`], ["Snow service", "Commercial properties only"]].filter(Boolean);
+  const faq = [
+    [`Do you serve all of ${t.name}?`, `Yes. ${t.name} is in our regular service area${t.county ? ` in ${t.county} County` : ""}. Send a quote request or call 216-282-3995 and we'll set up a free walkthrough.`],
+    [`Do you plow residential driveways in ${t.name}?`, `No. Our snow and ice management is for commercial properties only: businesses, HOAs, property managers and municipal sites in ${t.name} and nearby towns.`],
+    [`How soon can I get a quote in ${t.name}?`, "We call back, usually within one business day, and schedule a free on-site walkthrough. You get an itemized quote after the visit."],
+  ];
+  const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  const pins = [pinOf(t, { me: true, k: "" })].concat(near.map((o) => pinOf(o)), t.slug === "south-euclid" ? [] : [pinOf(TOWNS.find((o) => o.slug === "south-euclid"))]);
+  const hi = hashOf(t.slug);
   const body = `<main>
-${hero([["Home", "/"], ["Towns we serve", "/#area"], [t.name]], title, lead, t.hero_url)}
+${hero([["Home", "/"], ["Service area", "/service-area/"], [t.name]], title, lead, t.hero_url || HERO_ROTATE[hi % HERO_ROTATE.length])}
 <div class="wrap pg-body"><div>
 ${intro}
+<dl class="tfacts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
 <h2>Services in ${esc(t.name)}</h2>${svcGrid(null)}
-<h2>Why ${esc(t.name)} property owners call us</h2><ul class="inc">${["Free on-site walkthrough and itemized quote", "The same crew on your property every visit", "Licensed and insured, BBB accredited (A+)", "4.9 stars across 31 Google reviews", "Three owners involved in the work every day"].map((x) => `<li>${x}</li>`).join("")}</ul>
+<h2>Recent work from our crews</h2>${workGrid(townMedia(t))}
+<h2>Why ${esc(t.name)} property owners call us</h2><ul class="inc">${["Free on-site walkthrough and itemized quote", "The same crew on your property every visit", "Licensed and insured, BBB accredited (A+)", "4.9 stars across 31 Google reviews", "Owners involved in the work every day"].map((x) => `<li>${x}</li>`).join("")}</ul>
 ${related.length ? `<h2>From our crew in ${esc(t.name)}</h2>${postCards(related)}` : ""}
-<h2>Nearby towns we serve</h2>${chips(t.slug)}
+<h2>${esc(t.name)} and nearby towns</h2>${mapFig(pins, `Map of ${t.name} and nearby towns Cutting Edge serves`, "mini", `${t.name} is the highlighted pin. Shaded: where our crews work.`)}
+${chips(near)}
+<h2>Common questions in ${esc(t.name)}</h2><div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
 </div>
 <div class="pg-side">${t.side_url ? `<img src="${esc(t.side_url)}" alt="Recent Cutting Edge work near ${esc(t.name)}" loading="lazy">` : ""}<div class="sidecard"><h3>Get a quote in ${esc(t.name)}</h3><p>Four quick steps, and your town is already filled in.</p><a class="btn sm" href="#quote">Start my quote</a></div></div></div>
 ${revBlock("What our clients say", t.name)}
 ${quoteBlock(`Free quote in ${t.name}`, "Tell us what you need. We call back, usually within one business day.", { town: t.name, source: "town-" + t.slug })}
 </main>`;
-  write(`landscaping/${t.slug}-oh/index.html`, shell({ urlPath: townPath(t.slug), title: t.seo_title || `${title} | ${SITE}`, description: t.seo_description || `${lead} Free quotes: ${PHONE}.`, body, image: t.hero_url }));
+  write(`landscaping/${t.slug}-oh/index.html`, shell({ urlPath: townPath(t.slug), title: t.seo_title || `${title} | ${SITE}`, description: t.seo_description || `${lead} Free quotes: ${PHONE}.`, body, image: t.hero_url || HERO_ROTATE[hi % HERO_ROTATE.length],
+    jsonld: `<script type="application/ld+json">${JSON.stringify(faqLd).replace(/</g, "\\u003c")}</script>\n${LEAFLET_CSS}`, extraScripts: LEAFLET_JS }));
   sitemap.push(townPath(t.slug));
+}
+
+// ---------- service area page ----------
+{
+  const body = `<main>
+${hero([["Home", "/"], ["Service area"]], "Our Service Area", `Landscaping, lawn care, patios and commercial snow and ice management in ${TOWNS.length} cities, villages and townships across ${COUNTIES.filter((c) => c.name !== "Other").length} Northeast Ohio counties.`, "/assets/img/towns/h1.jpg")}
+<div class="wrap areapage">
+${mapFig(allPins(), "Map of the area Cutting Edge serves", "big")}
+${COUNTIES.map((c) => `<section class="cblock" id="${c.slug}"><h2>${esc(c.name)}${c.name === "Other" ? "" : " County"}</h2><p class="small">${c.towns.length} ${c.towns.length === 1 ? "community" : "communities"}</p><ul class="tlist">${c.towns.map((t) => `<li><a href="${townPath(t.slug)}">${esc(t.name)}</a></li>`).join("")}</ul></section>`).join("\n")}
+<p>Don't see your town? Call <a href="${TEL}">${PHONE}</a> and ask. We may still be able to help.</p>
+</div>
+${quoteBlock("Get a free quote", "Four quick steps. We call back, usually within one business day.", { source: "service-area" })}
+</main>`;
+  write("service-area/index.html", shell({ urlPath: "/service-area/", title: `Service Area: ${TOWNS.length} Towns in Northeast Ohio | ${SITE}`,
+    description: `Cutting Edge Landscaping & Design serves ${TOWNS.length} communities in ${COUNTIES.filter((c) => c.name !== "Other").map((c) => c.name).join(", ")} counties. Free quotes: ${PHONE}.`,
+    body, image: "/assets/img/towns/h1.jpg", jsonld: LEAFLET_CSS, extraScripts: LEAFLET_JS }));
+  sitemap.push("/service-area/");
 }
 
 // ---------- blog ----------
@@ -300,7 +402,7 @@ ${quoteBlock("Get a free quote", "Four quick steps. We call back, usually within
       .concat((p.services || []).map((s) => SVC[s]).filter(Boolean).map((s) => `<li><a href="${svcPath(s.slug)}">${esc(s.name)}</a></li>`));
     const date = p.published_at || p.created_at;
     const body = `<main><article class="wrap post"><p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a></p><h1>${esc(p.title)}</h1><p class="meta"><time datetime="${String(date).slice(0, 10)}">${fmtDate(date)}</time></p>
-${p.cover_url ? `<img class="cover" src="${esc(p.cover_url)}" alt="">` : ""}
+${p.video_url ? `<video class="cover" controls muted playsinline preload="none" poster="${esc(p.cover_url || "")}" src="${esc(p.video_url)}"></video>` : p.cover_url ? `<img class="cover" src="${esc(p.cover_url)}" alt="">` : ""}
 ${md(p.body)}
 ${tags.length ? `<ul class="tags">${tags.join("")}</ul>` : ""}
 </article>
@@ -324,14 +426,15 @@ ${quoteBlock("Want results like this?", "Four quick steps. We call back, usually
   write("review/index.html", shell({ urlPath: "/review/", title: `Leave a Review | ${SITE}`, description: "Leave Cutting Edge Landscaping & Design a Google review.", body, hasQuote: false,
     extraScripts: '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>' }));
   const rbody = `<main><div class="wrap tool"><p class="crumbs"><a href="/">Home</a> / Refer a neighbor</p><h1>Refer a neighbor</h1>
-<p class="lead">Most of our new clients come from people like you. Send us a neighbor, friend or property manager and we'll take great care of them.</p>
+<p class="lead">Most of our new clients come from people like you. If you know a neighbor, friend, business owner or property manager who needs a reliable crew, send them our way and we'll take great care of them.</p>
+<ol class="steps3"><li><b>Tell us who</b><span>Fill in the form below, or just give them our number: 216-282-3995.</span></li><li><b>We reach out</b><span>We contact them, set up a free walkthrough and send an itemized quote.</span></li><li><b>We keep you posted</b><span>We let you know when we've connected. Thank you for trusting us with the people you know.</span></li></ol>
 <form class="mform" id="referForm" novalidate><h2>Who should we contact?</h2><div class="hp" aria-hidden="true"><label>Leave this empty<input id="r-hp" tabindex="-1" autocomplete="off"></label></div>
 <div class="row"><div class="field"><label for="r-you">Your name</label><input id="r-you" autocomplete="name"></div><div class="field"><label for="r-yphone">Your phone</label><input id="r-yphone" type="tel" autocomplete="tel"></div></div>
 <div class="row"><div class="field"><label for="r-name">Their name</label><input id="r-name"></div><div class="field"><label for="r-phone">Their phone or email</label><input id="r-phone"></div></div>
 <div class="field"><label for="r-note">What do they need?</label><textarea id="r-note" placeholder="Lawn care, a patio, snow for their business..."></textarea></div>
 <button class="btn" type="submit">Send referral</button><p class="note" id="r-err" role="alert" hidden></p></form>
 <div class="mform result" id="referDone" hidden></div></div></main>`;
-  write("refer/index.html", shell({ urlPath: "/refer/", title: `Refer a Neighbor | ${SITE}`, description: "Refer a neighbor to Cutting Edge Landscaping & Design.", body: rbody, hasQuote: false }));
+  write("refer/index.html", shell({ urlPath: "/refer/", title: `Client Referrals | ${SITE}`, description: "Know someone who needs a reliable landscaping or commercial snow crew? Refer them to Cutting Edge Landscaping & Design.", body: rbody, hasQuote: false }));
   sitemap.push("/refer/", "/review/");
   write("404.html", shell({ urlPath: "/404", title: `Page not found | ${SITE}`, description: "That page isn't here.", noindex: true, hasQuote: false,
     body: `<main><div class="wrap tool"><h1>That page isn't here</h1><p class="lead">It may have moved when we rebuilt the site. Try one of these:</p><p><a class="btn" href="/">Home</a> <a class="btn ghost" href="/#services">Services</a> <a class="btn ghost" href="/#quote">Free quote</a></p></div></main>` }));
@@ -349,6 +452,7 @@ copyDir(path.join(ROOT, "src/admin"), path.join(OUT, "admin"));
 write("admin/site-data.json", JSON.stringify({
   services: SERVICES.map((s) => ({ slug: s.slug, name: s.name, path: svcPath(s.slug), title: `${s.h1} in Cleveland, OH | ${SITE}`, description: `${s.lead} Free quotes: ${PHONE}.` })),
   pages: [{ path: "/", name: "Home page", title: "Landscaping, Lawn Care & Snow Removal | Cleveland East Side | Cutting Edge", description: "Landscaping, lawn care, patios and commercial snow plowing for Cleveland's east side, from Cutting Edge Landscaping & Design in South Euclid, OH. Free quotes: (216) 282-3995." },
+    { path: "/service-area/", name: "Service area", title: `Service Area: ${TOWNS.length} Towns in Northeast Ohio | ${SITE}`, description: `Cutting Edge Landscaping & Design serves ${TOWNS.length} communities across Northeast Ohio.` },
     { path: "/blog/", name: "Blog", title: `Blog | ${SITE}`, description: "Landscaping tips, project spotlights and news from Cutting Edge Landscaping & Design on Cleveland's east side." }],
   builtAt: new Date().toISOString(), usingDb,
 }));
@@ -357,7 +461,7 @@ write("admin/site-data.json", JSON.stringify({
 copyDir(path.join(ROOT, "assets"), path.join(OUT, "assets"));
 write(`assets/${cssName}`, css);
 write(`assets/${jsName}`, siteJs);
-write("assets/config.js", `window.CE_CONFIG=${JSON.stringify({ supabaseUrl: SB_URL, supabaseKey: SB_KEY, reviewUrl: CONFIG.reviewUrl })};`);
+write("assets/config.js", `window.CE_CONFIG=${JSON.stringify({ supabaseUrl: SB_URL, supabaseKey: SB_KEY, reviewUrl: CONFIG.reviewUrl, towns: TOWNS.map((t) => t.name) })};`);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map((p) => `<url><loc>${CONFIG.siteUrl}${p}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${CONFIG.siteUrl}/sitemap.xml\n`);
 write("_redirects", read("src/redirects.txt"));

@@ -1,0 +1,1055 @@
+{
+"_note": "Every place marked Yes in the Cutting Edge Service Cities sheet. Each one gets a page. c = map pin [lat, lon].",
+"cities": [
+{
+"name": "Bay Village",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "bay-village",
+"c": [
+41.4848,
+-81.9221
+]
+},
+{
+"name": "Beachwood",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "beachwood",
+"c": [
+41.4645,
+-81.5087
+]
+},
+{
+"name": "Bedford",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "bedford",
+"c": [
+41.3931,
+-81.5365
+]
+},
+{
+"name": "Bedford Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "bedford-heights",
+"c": [
+41.417,
+-81.5274
+]
+},
+{
+"name": "Berea",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "berea",
+"c": [
+41.3662,
+-81.8543
+]
+},
+{
+"name": "Brecksville",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "brecksville",
+"c": [
+41.3198,
+-81.6268
+]
+},
+{
+"name": "Broadview Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "broadview-heights",
+"c": [
+41.3139,
+-81.6851
+]
+},
+{
+"name": "Brook Park",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "brook-park",
+"c": [
+41.3984,
+-81.8046
+]
+},
+{
+"name": "Brooklyn",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "brooklyn",
+"c": [
+41.4398,
+-81.7354
+]
+},
+{
+"name": "Cleveland",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "cleveland",
+"c": [
+41.4993,
+-81.6944
+]
+},
+{
+"name": "Cleveland Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "cleveland-heights",
+"c": [
+41.52,
+-81.5562
+]
+},
+{
+"name": "East Cleveland",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "east-cleveland",
+"c": [
+41.5331,
+-81.579
+]
+},
+{
+"name": "Euclid",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "euclid",
+"c": [
+41.5931,
+-81.5268
+]
+},
+{
+"name": "Fairview Park",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "fairview-park",
+"c": [
+41.4417,
+-81.8643
+]
+},
+{
+"name": "Garfield Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "garfield-heights",
+"c": [
+41.417,
+-81.606
+]
+},
+{
+"name": "Highland Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "highland-heights",
+"c": [
+41.552,
+-81.4785
+]
+},
+{
+"name": "Independence",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "independence",
+"c": [
+41.3687,
+-81.6379
+]
+},
+{
+"name": "Lakewood",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "lakewood",
+"c": [
+41.482,
+-81.7982
+]
+},
+{
+"name": "Lyndhurst",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "lyndhurst",
+"c": [
+41.52,
+-81.4887
+]
+},
+{
+"name": "Maple Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "maple-heights",
+"c": [
+41.4153,
+-81.566
+]
+},
+{
+"name": "Mayfield Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "mayfield-heights",
+"c": [
+41.5192,
+-81.4579
+]
+},
+{
+"name": "Middleburg Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "middleburg-heights",
+"c": [
+41.3614,
+-81.8129
+]
+},
+{
+"name": "North Olmsted",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "north-olmsted",
+"c": [
+41.4156,
+-81.9235
+]
+},
+{
+"name": "North Royalton",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "north-royalton",
+"c": [
+41.3137,
+-81.7246
+]
+},
+{
+"name": "Olmsted Falls",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "olmsted-falls",
+"c": [
+41.3751,
+-81.9082
+]
+},
+{
+"name": "Parma",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "parma",
+"c": [
+41.4048,
+-81.7229
+]
+},
+{
+"name": "Parma Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "parma-heights",
+"c": [
+41.39,
+-81.7596
+]
+},
+{
+"name": "Pepper Pike",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "pepper-pike",
+"c": [
+41.4784,
+-81.4637
+]
+},
+{
+"name": "Richmond Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "richmond-heights",
+"c": [
+41.5528,
+-81.5101
+]
+},
+{
+"name": "Rocky River",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "rocky-river",
+"c": [
+41.4756,
+-81.8393
+]
+},
+{
+"name": "Seven Hills",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "seven-hills",
+"c": [
+41.3953,
+-81.6762
+]
+},
+{
+"name": "Shaker Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "shaker-heights",
+"c": [
+41.4739,
+-81.5371
+]
+},
+{
+"name": "Solon",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "solon",
+"c": [
+41.3898,
+-81.4412
+]
+},
+{
+"name": "South Euclid",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "south-euclid",
+"c": [
+41.5231,
+-81.5185
+]
+},
+{
+"name": "Strongsville",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "strongsville",
+"c": [
+41.3145,
+-81.8357
+]
+},
+{
+"name": "University Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "university-heights",
+"c": [
+41.4973,
+-81.5379
+]
+},
+{
+"name": "Warrensville Heights",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "warrensville-heights",
+"c": [
+41.4353,
+-81.5362
+]
+},
+{
+"name": "Bentleyville",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "bentleyville",
+"c": [
+41.4128,
+-81.414
+]
+},
+{
+"name": "Bratenahl",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "bratenahl",
+"c": [
+41.5423,
+-81.6262
+]
+},
+{
+"name": "Brooklyn Heights",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "brooklyn-heights",
+"c": [
+41.4239,
+-81.6787
+]
+},
+{
+"name": "Chagrin Falls",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "chagrin-falls",
+"c": [
+41.4303,
+-81.3907
+]
+},
+{
+"name": "Cuyahoga Heights",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "cuyahoga-heights",
+"c": [
+41.4353,
+-81.6543
+]
+},
+{
+"name": "Gates Mills",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "gates-mills",
+"c": [
+41.5176,
+-81.4037
+]
+},
+{
+"name": "Glenwillow",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "glenwillow",
+"c": [
+41.3609,
+-81.4732
+]
+},
+{
+"name": "Highland Hills",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "highland-hills",
+"c": [
+41.4484,
+-81.5165
+]
+},
+{
+"name": "Hunting Valley",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "hunting-valley",
+"c": [
+41.4806,
+-81.412
+]
+},
+{
+"name": "Linndale",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "linndale",
+"c": [
+41.4445,
+-81.7618
+]
+},
+{
+"name": "Mayfield Village",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "mayfield",
+"c": [
+41.5517,
+-81.4393
+]
+},
+{
+"name": "Moreland Hills",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "moreland-hills",
+"c": [
+41.4478,
+-81.4276
+]
+},
+{
+"name": "Newburgh Heights",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "newburgh-heights",
+"c": [
+41.45,
+-81.6632
+]
+},
+{
+"name": "North Randall",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "north-randall",
+"c": [
+41.4351,
+-81.5254
+]
+},
+{
+"name": "Oakwood",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "oakwood",
+"c": [
+41.3687,
+-81.5032
+]
+},
+{
+"name": "Orange",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "orange",
+"c": [
+41.4495,
+-81.4818
+]
+},
+{
+"name": "Valley View",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "valley-view",
+"c": [
+41.3876,
+-81.6046
+]
+},
+{
+"name": "Walton Hills",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "walton-hills",
+"c": [
+41.3656,
+-81.5612
+]
+},
+{
+"name": "Woodmere",
+"county": "Cuyahoga",
+"type": "Village",
+"slug": "woodmere",
+"c": [
+41.4595,
+-81.479
+]
+},
+{
+"name": "Chagrin Falls Township",
+"county": "Cuyahoga",
+"type": "Township",
+"slug": "chagrin-falls-township",
+"c": [
+41.4245,
+-81.399
+]
+},
+{
+"name": "Eastlake",
+"county": "Lake",
+"type": "City",
+"slug": "eastlake",
+"c": [
+41.6539,
+-81.4504
+]
+},
+{
+"name": "Kirtland",
+"county": "Lake",
+"type": "City",
+"slug": "kirtland",
+"c": [
+41.6289,
+-81.3615
+]
+},
+{
+"name": "Mentor",
+"county": "Lake",
+"type": "City",
+"slug": "mentor",
+"c": [
+41.6662,
+-81.3396
+]
+},
+{
+"name": "Mentor-on-the-Lake",
+"county": "Lake",
+"type": "City",
+"slug": "mentor-on-the-lake",
+"c": [
+41.7051,
+-81.3604
+]
+},
+{
+"name": "Wickliffe",
+"county": "Lake",
+"type": "City",
+"slug": "wickliffe",
+"c": [
+41.6053,
+-81.4693
+]
+},
+{
+"name": "Willoughby",
+"county": "Lake",
+"type": "City",
+"slug": "willoughby",
+"c": [
+41.6398,
+-81.4065
+]
+},
+{
+"name": "Willoughby Hills",
+"county": "Lake",
+"type": "City",
+"slug": "willoughby-hills",
+"c": [
+41.5984,
+-81.4182
+]
+},
+{
+"name": "Willowick",
+"county": "Lake",
+"type": "City",
+"slug": "willowick",
+"c": [
+41.6331,
+-81.4687
+]
+},
+{
+"name": "Kirtland Hills",
+"county": "Lake",
+"type": "Village",
+"slug": "kirtland-hills",
+"c": [
+41.6417,
+-81.3176
+]
+},
+{
+"name": "Lakeline",
+"county": "Lake",
+"type": "Village",
+"slug": "lakeline",
+"c": [
+41.6608,
+-81.4473
+]
+},
+{
+"name": "Timberlake",
+"county": "Lake",
+"type": "Village",
+"slug": "timberlake",
+"c": [
+41.6676,
+-81.4358
+]
+},
+{
+"name": "Waite Hill",
+"county": "Lake",
+"type": "Village",
+"slug": "waite-hill",
+"c": [
+41.6195,
+-81.3824
+]
+},
+{
+"name": "Painesville Township",
+"county": "Lake",
+"type": "Township",
+"slug": "painesville-township",
+"c": [
+41.727,
+-81.256
+]
+},
+{
+"name": "South Russell",
+"county": "Geauga",
+"type": "Village",
+"slug": "south-russell",
+"c": [
+41.4314,
+-81.3615
+]
+},
+{
+"name": "Bainbridge Township",
+"county": "Geauga",
+"type": "Township",
+"slug": "bainbridge-township",
+"c": [
+41.3895,
+-81.339
+]
+},
+{
+"name": "Munson Township",
+"county": "Geauga",
+"type": "Township",
+"slug": "munson-township",
+"c": [
+41.53,
+-81.23
+]
+},
+{
+"name": "Newbury Township",
+"county": "Geauga",
+"type": "Township",
+"slug": "newbury-township",
+"c": [
+41.465,
+-81.23
+]
+},
+{
+"name": "Russell Township",
+"county": "Geauga",
+"type": "Township",
+"slug": "russell-township",
+"c": [
+41.465,
+-81.327
+]
+},
+{
+"name": "Barberton",
+"county": "Summit",
+"type": "City",
+"slug": "barberton",
+"c": [
+41.0128,
+-81.6051
+]
+},
+{
+"name": "Cuyahoga Falls",
+"county": "Summit",
+"type": "City",
+"slug": "cuyahoga-falls",
+"c": [
+41.1339,
+-81.4846
+]
+},
+{
+"name": "Fairlawn",
+"county": "Summit",
+"type": "City",
+"slug": "fairlawn",
+"c": [
+41.1278,
+-81.6098
+]
+},
+{
+"name": "Green",
+"county": "Summit",
+"type": "City",
+"slug": "green",
+"c": [
+40.9459,
+-81.4832
+]
+},
+{
+"name": "Hudson",
+"county": "Summit",
+"type": "City",
+"slug": "hudson",
+"c": [
+41.2401,
+-81.4407
+]
+},
+{
+"name": "Macedonia",
+"county": "Summit",
+"type": "City",
+"slug": "macedonia",
+"c": [
+41.3137,
+-81.5085
+]
+},
+{
+"name": "Munroe Falls",
+"county": "Summit",
+"type": "City",
+"slug": "munroe-falls",
+"c": [
+41.1445,
+-81.4398
+]
+},
+{
+"name": "New Franklin",
+"county": "Summit",
+"type": "City",
+"slug": "new-franklin",
+"c": [
+40.961,
+-81.57
+]
+},
+{
+"name": "Norton",
+"county": "Summit",
+"type": "City",
+"slug": "norton",
+"c": [
+41.029,
+-81.6382
+]
+},
+{
+"name": "Stow",
+"county": "Summit",
+"type": "City",
+"slug": "stow",
+"c": [
+41.1595,
+-81.4404
+]
+},
+{
+"name": "Tallmadge",
+"county": "Summit",
+"type": "City",
+"slug": "tallmadge",
+"c": [
+41.1014,
+-81.4418
+]
+},
+{
+"name": "Twinsburg",
+"county": "Summit",
+"type": "City",
+"slug": "twinsburg",
+"c": [
+41.3126,
+-81.4401
+]
+},
+{
+"name": "Boston Heights",
+"county": "Summit",
+"type": "Village",
+"slug": "boston-heights",
+"c": [
+41.2648,
+-81.5132
+]
+},
+{
+"name": "Northfield",
+"county": "Summit",
+"type": "Village",
+"slug": "northfield",
+"c": [
+41.3453,
+-81.5282
+]
+},
+{
+"name": "Peninsula",
+"county": "Summit",
+"type": "Village",
+"slug": "peninsula",
+"c": [
+41.2412,
+-81.549
+]
+},
+{
+"name": "Reminderville",
+"county": "Summit",
+"type": "Village",
+"slug": "reminderville",
+"c": [
+41.3417,
+-81.3976
+]
+},
+{
+"name": "Richfield",
+"county": "Summit",
+"type": "Village",
+"slug": "richfield",
+"c": [
+41.2398,
+-81.6385
+]
+},
+{
+"name": "Silver Lake",
+"county": "Summit",
+"type": "Village",
+"slug": "silver-lake",
+"c": [
+41.1584,
+-81.4582
+]
+},
+{
+"name": "Bath Township",
+"county": "Summit",
+"type": "Township",
+"slug": "bath-township",
+"c": [
+41.1856,
+-81.6371
+]
+},
+{
+"name": "Copley Township",
+"county": "Summit",
+"type": "Township",
+"slug": "copley-township",
+"c": [
+41.1059,
+-81.6438
+]
+},
+{
+"name": "Coventry Township",
+"county": "Summit",
+"type": "Township",
+"slug": "coventry-township",
+"c": [
+40.995,
+-81.54
+]
+},
+{
+"name": "Northfield Center Township",
+"county": "Summit",
+"type": "Township",
+"slug": "northfield-center-township",
+"c": [
+41.32,
+-81.542
+]
+},
+{
+"name": "Richfield Township",
+"county": "Summit",
+"type": "Township",
+"slug": "richfield-township",
+"c": [
+41.252,
+-81.656
+]
+},
+{
+"name": "Sagamore Hills Township",
+"county": "Summit",
+"type": "Township",
+"slug": "sagamore-hills-township",
+"c": [
+41.312,
+-81.559
+]
+},
+{
+"name": "Springfield Township",
+"county": "Summit",
+"type": "Township",
+"slug": "springfield-township",
+"c": [
+41.03,
+-81.44
+]
+},
+{
+"name": "Twinsburg Township",
+"county": "Summit",
+"type": "Township",
+"slug": "twinsburg-township",
+"c": [
+41.335,
+-81.456
+]
+},
+{
+"name": "Brunswick",
+"county": "Medina",
+"type": "City",
+"slug": "brunswick",
+"c": [
+41.2381,
+-81.8418
+]
+},
+{
+"name": "Medina",
+"county": "Medina",
+"type": "City",
+"slug": "medina",
+"c": [
+41.1434,
+-81.8637
+]
+},
+{
+"name": "Aurora",
+"county": "Portage",
+"type": "City",
+"slug": "aurora",
+"c": [
+41.3176,
+-81.3454
+]
+},
+{
+"name": "Streetsboro",
+"county": "Portage",
+"type": "City",
+"slug": "streetsboro",
+"c": [
+41.2392,
+-81.3459
+]
+}
+]
+}
