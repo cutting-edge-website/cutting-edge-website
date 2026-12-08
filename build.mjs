@@ -67,23 +67,32 @@ function md(src) {
 
 // ---------- load content ----------
 const today = new Date().toISOString().slice(0, 10);
-const [dbTowns, dbPosts, dbPhotos, dbSeo, dbAnn] = await Promise.all([
-  sb("towns", "select=*&active=eq.true&order=sort.asc,name.asc"),
+const [dbTowns, dbPosts, dbPhotos, dbSeo, dbAnn, dbMediaEdits] = await Promise.all([
+  sb("towns", "select=*&order=sort.asc,name.asc"),
   sb("posts", "select=*&published=eq.true&order=published_at.desc.nullslast,created_at.desc"),
   sb("photos", "select=*&active=eq.true&order=sort.asc,created_at.desc"),
   sb("page_seo", "select=*"),
   sb("announcements", "select=*&active=eq.true&order=created_at.desc"),
+  sb("media_edits", "select=*"),
 ]);
 const usingDb = !!dbTowns;
 console.log(usingDb ? "Loaded content from Supabase" : "Supabase not reachable: building from data/site.json");
 // Every place marked Yes in the Service Cities sheet (data/cities.json) gets a page. A town edited in the admin
 // (same slug) adds its intro, photos and SEO text; a town added only in the admin is kept too.
 const CITIES = JSON.parse(read("data/cities.json")).cities;
-const MEDIA = JSON.parse(read("data/media.json"));
+// Built-in clips and photos (data/media.json), with any caption / town / service / hide edits made in the admin.
+const MEDIA_ALL = JSON.parse(read("data/media.json"));
+const MEDIA_EDITS = Object.fromEntries((dbMediaEdits || []).map((e) => [e.id, e]));
+const MEDIA = MEDIA_ALL.filter((m) => !(MEDIA_EDITS[m.id] && MEDIA_EDITS[m.id].hidden)).map((m) => {
+  const e = MEDIA_EDITS[m.id]; if (!e) return m;
+  return { ...m, cap: e.caption || m.cap, svc: e.service ? [e.service] : m.svc, town: e.town || null };
+});
 const townRows = dbTowns && dbTowns.length ? dbTowns : SEED.towns;
 const rowBySlug = Object.fromEntries(townRows.map((t) => [t.slug, t]));
-const TOWNS = CITIES.map((c) => ({ ...(rowBySlug[c.slug] || {}), name: c.name, slug: c.slug, county: c.county, type: c.type, status: "core" }))
-  .concat(townRows.filter((t) => !CITIES.some((c) => c.slug === t.slug)).map((t) => ({ ...t, status: t.status === "growing" ? "growing" : "core" })));
+// A town switched off in the admin ("Show this town on the website" unchecked) is left out everywhere.
+const isOn = (t) => !t || t.active !== false;
+const TOWNS = CITIES.filter((c) => isOn(rowBySlug[c.slug])).map((c) => ({ ...(rowBySlug[c.slug] || {}), name: c.name, slug: c.slug, county: c.county, type: c.type, status: "core" }))
+  .concat(townRows.filter((t) => !CITIES.some((c) => c.slug === t.slug) && isOn(t)).map((t) => ({ ...t, status: "core" })));
 // map pins: known town centres; any new town added in the admin is looked up once by name (OpenStreetMap)
 const COORDS = {
   "south-euclid": [41.5231, -81.5185], "beachwood": [41.4645, -81.5087], "cleveland-heights": [41.5200, -81.5562],
@@ -114,8 +123,8 @@ for (const t of TOWNS) {
   else console.warn(`! No map pin for ${t.name} (it still appears in the town list)`);
   await new Promise((r) => setTimeout(r, 1100));
 }
-const POSTS = (dbPosts || []).concat((SEED.posts || []).filter((p) => !(dbPosts || []).some((d) => d.slug === p.slug)))
-  .sort((a, b) => String(b.published_at || b.created_at).localeCompare(String(a.published_at || a.created_at)));
+// Blog posts live in the admin. The copy in data/site.json is used only if the database can't be reached during a build.
+const POSTS = (dbPosts || SEED.posts || []).slice().sort((a, b) => String(b.published_at || b.created_at).localeCompare(String(a.published_at || a.created_at)));
 const PHOTOS = dbPhotos || [];
 const SEO = Object.fromEntries((dbSeo || []).map((r) => [r.path, r]));
 const ANN = (dbAnn || []).find((a) => (!a.starts_on || a.starts_on <= today) && (!a.ends_on || a.ends_on >= today)) || null;
@@ -130,7 +139,7 @@ const heading = (a, b) => { const ang = (Math.atan2(b[0] - a[0], (b[1] - a[1]) *
 const COUNTY_ORDER = ["Cuyahoga", "Lake", "Geauga", "Summit", "Medina", "Portage"];
 const COUNTIES = COUNTY_ORDER.map((n) => ({ name: n, slug: slugify(n) + "-county", towns: TOWNS.filter((t) => t.county === n).sort((a, b) => a.name.localeCompare(b.name)) }))
   .concat([{ name: "Other", slug: "other", towns: TOWNS.filter((t) => !COUNTY_ORDER.includes(t.county)) }]).filter((c) => c.towns.length);
-const nearby = (t, n) => TOWNS.filter((o) => o !== t && COORDS[o.slug]).sort((a, b) => miles(COORDS[t.slug], COORDS[a.slug]) - miles(COORDS[t.slug], COORDS[b.slug])).slice(0, n);
+const nearby = (t, n) => TOWNS.filter((o) => o.slug !== t.slug && COORDS[o.slug]).sort((a, b) => miles(COORDS[t.slug], COORDS[a.slug]) - miles(COORDS[t.slug], COORDS[b.slug])).slice(0, n);
 // shaded area = convex hull of every town we serve, pushed out about 3 miles
 const AREA = (() => {
   const pts = TOWNS.map((t) => COORDS[t.slug]).filter(Boolean).map(([la, lo]) => [lo, la]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -146,17 +155,23 @@ const AREA = (() => {
 const hashOf = (s) => [...String(s)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 // recent-work media (data/media.json). These clips carry location data that puts them near these towns:
 const MEDIA_NEAR = { v01: ["orange", "pepper-pike", "moreland-hills", "woodmere"], v04: ["russell-township", "south-russell", "newbury-township"], v09: ["cleveland-heights", "university-heights", "east-cleveland"], s02: ["kirtland", "willoughby-hills", "waite-hill", "willoughby"], l22: ["mayfield-heights", "pepper-pike", "lyndhurst"] };
-const mediaFor = (svc) => MEDIA.filter((m) => m.svc.includes(svc));
+// Photos uploaded in the admin and tagged with a town or service show first in that page's "Recent work".
+const adminMedia = PHOTOS.map((p) => ({ id: "a" + p.id, img: p.url, cap: p.caption || "Recent Cutting Edge work", svc: p.service ? [p.service] : [], town: p.town || null }));
+const mediaFor = (svc) => adminMedia.filter((m) => m.svc.includes(svc)).concat(MEDIA.filter((m) => m.svc.includes(svc)));
 const mediaFig = (m) => `<figure class="mfig">${m.vid ? `<video muted loop playsinline preload="none" poster="${esc(m.img)}" src="${esc(m.vid)}" aria-label="${esc(m.cap)}" data-autoplay></video>` : `<img src="${esc(m.img)}" alt="${esc(m.cap)}" loading="lazy">`}<figcaption>${esc(m.cap)}</figcaption></figure>`;
 const workGrid = (list) => list.length ? `<div class="mgrid">${list.map(mediaFig).join("")}</div>` : "";
 function townMedia(t) {
-  const near = MEDIA.filter((m) => (MEDIA_NEAR[m.id] || []).includes(t.slug));
-  const land = MEDIA.filter((m) => m.svc.length && !m.svc.includes("snow-removal") && !near.includes(m));
-  const snow = MEDIA.filter((m) => m.svc.includes("snow-removal") && !near.includes(m));
+  const mine = adminMedia.filter((m) => m.town === t.slug).concat(MEDIA.filter((m) => m.town === t.slug));
+  if (mine.length >= 3) return mine.slice(0, 6);
+  const free = MEDIA.filter((m) => !mine.includes(m));
+  const near = free.filter((m) => (MEDIA_NEAR[m.id] || []).includes(t.slug));
+  const land = free.filter((m) => m.svc.length && !m.svc.includes("snow-removal") && !near.includes(m));
+  const snow = free.filter((m) => m.svc.includes("snow-removal") && !near.includes(m));
   const h = hashOf(t.slug), out = near.slice(0, 2);
-  for (let i = 0; out.length < 2; i++) { const m = land[(h + i * 7) % land.length]; if (!out.includes(m)) out.push(m); }
-  if (!out.some((m) => m.svc.includes("snow-removal"))) out.push(snow[h % snow.length]); else out.push(land[(h + 3) % land.length]);
-  return out;
+  for (let i = 0; out.length < 2 && i < land.length; i++) { const m = land[(h + i * 7) % land.length]; if (!out.includes(m)) out.push(m); }
+  if (snow.length && !out.some((m) => m.svc.includes("snow-removal"))) out.push(snow[h % snow.length]);
+  else if (land.length) { const m = land[(h + 3) % land.length]; if (!out.includes(m)) out.push(m); }
+  return mine.concat(out).slice(0, 3);
 }
 
 // ---------- shared pieces ----------
@@ -450,6 +465,10 @@ write("forms.html", forms);
 // ---------- admin ----------
 copyDir(path.join(ROOT, "src/admin"), path.join(OUT, "admin"));
 write("admin/site-data.json", JSON.stringify({
+  // every place on the Service Cities sheet, with the intro the site writes when the admin has none
+  media: MEDIA_ALL.filter((m) => m.svc.length).map((m) => ({ id: m.id, img: m.img, vid: m.vid || null, cap: m.cap, svc: m.svc })),
+  cities: CITIES.map((c) => ({ slug: c.slug, name: c.name, county: c.county, type: c.type, auto: townIntro({ ...c, intro: null }, nearby({ ...c }, 8)).join("\n\n") })),
+  counties: COUNTY_ORDER,
   services: SERVICES.map((s) => ({ slug: s.slug, name: s.name, path: svcPath(s.slug), title: `${s.h1} in Cleveland, OH | ${SITE}`, description: `${s.lead} Free quotes: ${PHONE}.` })),
   pages: [{ path: "/", name: "Home page", title: "Landscaping, Lawn Care & Snow Removal | Cleveland East Side | Cutting Edge", description: "Landscaping, lawn care, patios and commercial snow plowing for Cleveland's east side, from Cutting Edge Landscaping & Design in South Euclid, OH. Free quotes: (216) 282-3995." },
     { path: "/service-area/", name: "Service area", title: `Service Area: ${TOWNS.length} Towns in Northeast Ohio | ${SITE}`, description: `Cutting Edge Landscaping & Design serves ${TOWNS.length} communities across Northeast Ohio.` },

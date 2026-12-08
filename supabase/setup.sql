@@ -68,6 +68,7 @@ create table if not exists public.posts (
   excerpt text,
   body text not null default '',
   cover_url text,
+  video_url text,
   towns text[] not null default '{}',
   services text[] not null default '{}',
   seo_title text,
@@ -94,6 +95,8 @@ create table if not exists public.photos (
   url text not null,
   before_url text,
   caption text,
+  town text,
+  service text,
   sort int not null default 0,
   active boolean not null default true
 );
@@ -105,11 +108,12 @@ create table if not exists public.page_seo (
   updated_at timestamptz
 );
 create table if not exists public.settings (key text primary key, value text);
+create table if not exists public.media_edits (id text primary key, caption text, town text, service text, hidden boolean not null default false, updated_at timestamptz);
 
 do $$
 declare t text;
 begin
-  foreach t in array array['announcements', 'posts', 'towns', 'photos', 'page_seo'] loop
+  foreach t in array array['announcements', 'posts', 'towns', 'photos', 'page_seo', 'media_edits'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "admin manages" on public.%I', t);
     execute format('create policy "admin manages" on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
@@ -125,6 +129,8 @@ drop policy if exists "public reads" on public.towns;
 create policy "public reads" on public.towns for select to anon, authenticated using (active);
 drop policy if exists "public reads" on public.photos;
 create policy "public reads" on public.photos for select to anon, authenticated using (active);
+drop policy if exists "public reads" on public.media_edits;
+create policy "public reads" on public.media_edits for select to anon, authenticated using (true);
 drop policy if exists "public reads" on public.page_seo;
 create policy "public reads" on public.page_seo for select to anon, authenticated using (true);
 

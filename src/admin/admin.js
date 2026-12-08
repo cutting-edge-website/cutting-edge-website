@@ -139,22 +139,21 @@
 
   /* ---------- publishing (Netlify build hook) ---------- */
   var hookUrl = null, pubTimer = null;
+  /* Publishing is manual: each publish costs Netlify credits, so saves only count up and the button publishes them all at once. */
+  function pending() { return +(lsGet('ce-admin-dirty') || 0) || 0; }
   function setPub(state) {
-    var p = $('pubState');
-    if (state === 'dirty') { p.textContent = 'Unpublished changes'; p.className = 'pill warn'; }
+    var p = $('pubState'), n = pending(), b = $('pubBtn');
+    b.textContent = n ? 'Publish ' + n + ' change' + (n === 1 ? '' : 's') : 'Publish changes';
+    if (state === 'dirty') { p.textContent = n + ' change' + (n === 1 ? '' : 's') + ' not live yet'; p.className = 'pill warn'; }
     else if (state === 'building') { p.textContent = 'Publishing: live in about a minute'; p.className = 'pill ok'; }
     else { p.textContent = 'Site is up to date'; p.className = 'pill'; }
   }
-  function changed() {
-    setPub('dirty'); lsSet('ce-admin-dirty', '1');
-    clearTimeout(pubTimer);
-    if (hookUrl) pubTimer = setTimeout(publish, 8000); // auto-publish 8 seconds after the last change
-  }
+  function changed() { lsSet('ce-admin-dirty', String(pending() + 1)); setPub('dirty'); }
   function publish() {
-    clearTimeout(pubTimer);
+    if (!pending() && !confirm('Nothing new to publish. Rebuild the site anyway?')) return;
     if (!hookUrl) { toast('Add your Netlify build hook in Settings so changes can go live.', true); return; }
     fetch(hookUrl, { method: 'POST', mode: 'no-cors' }).then(function () {
-      setPub('building'); lsSet('ce-admin-dirty', null);
+      lsSet('ce-admin-dirty', null); setPub('building');
       setTimeout(function () { setPub('ok'); }, 90000);
     }).catch(function () { toast('Could not reach Netlify. Try again in a minute.', true); });
   }
@@ -303,8 +302,55 @@
     });
     flush(); return out.join('\n');
   }
+  /* Every town = each place on the Service Cities sheet (siteData.cities) plus any town added only here.
+     A town's database row (intro, photos, on/off) is created the first time it is saved. */
   var townsCache = null;
-  function getTowns() { return townsCache ? Promise.resolve(townsCache) : db.list('towns', 'select=*&order=sort.asc,name.asc').then(function (r) { townsCache = r; return r; }); }
+  function getTowns() {
+    if (townsCache) return Promise.resolve(townsCache);
+    return db.list('towns', 'select=*&order=name.asc').then(function (rows) {
+      var bySlug = {}; rows.forEach(function (r) { bySlug[r.slug] = r; });
+      var out = (siteData.cities || []).map(function (c) { return { slug: c.slug, name: c.name, county: c.county, type: c.type, auto: c.auto, row: bySlug[c.slug] || null, sheet: true }; });
+      rows.forEach(function (r) { if (!out.some(function (t) { return t.slug === r.slug; })) out.push({ slug: r.slug, name: r.name, county: 'Other', type: '', auto: '', row: r, sheet: false }); });
+      out.forEach(function (t) { t.hidden = !!(t.row && t.row.active === false); t.mine = !!(t.row && t.row.intro); });
+      townsCache = out; return out;
+    });
+  }
+  function countyOrder() { return (siteData.counties || []).concat(['Other']); }
+  /* A town picker with a search box: tick towns, ticked ones stay listed first. */
+  function townPicker(selected) {
+    var chosen = {}; (selected || []).forEach(function (s) { chosen[s] = true; });
+    var find = h('input', { type: 'search', placeholder: 'Type a town name...', 'aria-label': 'Find a town' });
+    var box = h('div', { 'class': 'chkgrid' }, [h('span', { 'class': 'muted small', text: 'Loading towns...' })]), all = [];
+    function draw() {
+      var q = find.value.trim().toLowerCase(); box.innerHTML = '';
+      var list = all.filter(function (t) { return chosen[t.slug] || !q || t.name.toLowerCase().indexOf(q) >= 0; })
+        .sort(function (a, b) { return (chosen[b.slug] ? 1 : 0) - (chosen[a.slug] ? 1 : 0) || a.name.localeCompare(b.name); });
+      if (!q) list = list.filter(function (t, i) { return chosen[t.slug] || i < 40; });
+      list.forEach(function (t) {
+        var c = h('input', { type: 'checkbox', checked: !!chosen[t.slug] });
+        c.onchange = function () { if (c.checked) chosen[t.slug] = true; else delete chosen[t.slug]; };
+        box.appendChild(h('label', { 'class': 'check' }, [c, t.name]));
+      });
+      if (!q && all.length > list.length) box.appendChild(h('span', { 'class': 'muted small', text: 'Type above to find the other towns.' }));
+    }
+    find.oninput = draw;
+    getTowns().then(function (ts) { all = ts; draw(); }, fail);
+    return { el: h('div', { 'class': 'stack' }, [find, box]), get: function () { return Object.keys(chosen); } };
+  }
+  /* One-town dropdown grouped by county (for photos). */
+  function townSelect(current) {
+    var sel = h('select', { 'aria-label': 'Town' }, [h('option', { value: '', text: 'No town' })]);
+    getTowns().then(function (ts) {
+      countyOrder().forEach(function (cn) {
+        var g = ts.filter(function (t) { return t.county === cn; }); if (!g.length) return;
+        sel.appendChild(h('optgroup', { label: cn === 'Other' ? 'Other' : cn + ' County' }, g.map(function (t) { return h('option', { value: t.slug, text: t.name, selected: t.slug === current ? 'selected' : null }); })));
+      });
+    });
+    return sel;
+  }
+  function serviceSelect(current) {
+    return h('select', { 'aria-label': 'Service' }, [h('option', { value: '', text: 'No service' })].concat(siteData.services.map(function (sv) { return h('option', { value: sv.slug, text: sv.name, selected: sv.slug === current ? 'selected' : null }); })));
+  }
   VIEWS.blog = function (root) {
     root.appendChild(h('div', { 'class': 'bar' }, [h('h1', { text: 'Blog' }), h('button', { type: 'button', 'class': 'btn', text: 'New post', onclick: function () { edit(null); } })]));
     root.appendChild(h('div', { 'class': 'help' }, [h('p', { text: 'Posts help Google find you. A good post: a real job (before/after photos), the town it was in, and what you did. Tag the town and service so the post also shows on those pages.' })]));
@@ -315,7 +361,7 @@
         if (!rows.length) list.appendChild(h('p', { 'class': 'empty', text: 'No posts yet. Click "New post" to write your first one.' }));
         rows.forEach(function (p) {
           list.appendChild(h('div', { 'class': 'card item' }, [p.cover_url ? h('img', { 'class': 'thumb', src: p.cover_url, alt: '' }) : null,
-            h('div', { 'class': 'grow' }, [h('b', { text: p.title }), h('p', { 'class': 'small muted', style: 'margin:.2rem 0 0', text: (p.published ? 'Published ' + fmt(p.published_at) : 'Draft') + ' · /blog/' + p.slug + '/' })]),
+            h('div', { 'class': 'grow' }, [h('b', { text: p.title }), h('p', { 'class': 'small muted', style: 'margin:.2rem 0 0', text: (p.published ? 'Published ' + fmt(p.published_at) : 'Draft (not on the website)') + ' · /blog/' + p.slug + '/' })]),
             h('button', { type: 'button', 'class': 'btn sm ghost', text: 'Edit', onclick: function () { db.list('posts', 'select=*&id=eq.' + p.id).then(function (r) { edit(r[0]); }, fail); } })]));
         });
       }, fail);
@@ -334,11 +380,7 @@
       var cover = imagePicker('Cover photo', p.cover_url, function () { return slug.value || title.value; });
       var seoT = h('input', { value: p.seo_title || '', placeholder: 'Defaults to the post title' }), seoD = h('textarea', { value: p.seo_description || '', style: 'min-height:70px', placeholder: 'Defaults to the summary' });
       var pub = h('input', { type: 'checkbox', checked: p.published });
-      var townBox = h('div', { 'class': 'chkgrid' }, [h('span', { 'class': 'muted small', text: 'Loading towns...' })]), townChecks = {};
-      getTowns().then(function (ts) {
-        townBox.innerHTML = '';
-        ts.forEach(function (t) { var c = h('input', { type: 'checkbox', checked: (p.towns || []).indexOf(t.slug) >= 0 }); townChecks[t.slug] = c; townBox.appendChild(h('label', { 'class': 'check' }, [c, t.name])); });
-      }, fail);
+      var townPick = townPicker(p.towns);
       var svcChecks = {}, svcBox = h('div', { 'class': 'chkgrid' }, siteData.services.map(function (s) { var c = h('input', { type: 'checkbox', checked: (p.services || []).indexOf(s.slug) >= 0 }); svcChecks[s.slug] = c; return h('label', { 'class': 'check' }, [c, s.name]); }));
       var saveBtn = h('button', { 'class': 'btn', type: 'submit', text: 'Save post' });
       var form = h('form', { 'class': 'stack', novalidate: true }, [
@@ -346,7 +388,7 @@
         h('div', { 'class': 'card stack' }, [field('Title', title, counter(title, 70)), field('Web address', slug, h('span', { 'class': 'count', text: ' cuttingedgelandscapingdesign.com/blog/your-address/' })), field('Summary', excerpt), cover.el]),
         h('div', { 'class': 'card stack' }, [h('div', { 'class': 'row' }, [h('b', { text: 'Post' }), prevBtn]), body, prev,
           h('p', { 'class': 'small muted', style: 'margin:0', text: 'Formatting: start a line with ## for a heading, - for a bullet. **bold**. Links: [words](address).' })]),
-        h('div', { 'class': 'grid2' }, [h('div', { 'class': 'card stack' }, [h('b', { text: 'Towns this post is about' }), townBox]), h('div', { 'class': 'card stack' }, [h('b', { text: 'Services this post is about' }), svcBox])]),
+        h('div', { 'class': 'grid2' }, [h('div', { 'class': 'card stack' }, [h('b', { text: 'Towns this post is about' }), townPick.el]), h('div', { 'class': 'card stack' }, [h('b', { text: 'Services this post is about' }), svcBox])]),
         h('div', { 'class': 'card stack' }, [h('b', { text: 'Google search listing (optional)' }), field('Search title', seoT, counter(seoT, 60)), field('Search description', seoD, counter(seoD, 155))]),
         h('div', { 'class': 'card row' }, [h('label', { 'class': 'check' }, [pub, 'Published (visible on the website)']), h('span', { style: 'flex:1' }), saveBtn,
           p.id ? confirmBtn('Delete post', function () { db.remove('posts', 'id', p.id).then(function () { toast('Post deleted'); changed(); show('blog'); }, fail); }) : null])
@@ -358,7 +400,7 @@
         saveBtn.disabled = true; saveBtn.textContent = 'Saving...';
         cover.get().then(function (url) {
           var row = { title: title.value.trim(), slug: s, excerpt: excerpt.value.trim() || null, body: body.value, cover_url: url,
-            towns: Object.keys(townChecks).filter(function (k) { return townChecks[k].checked; }), services: Object.keys(svcChecks).filter(function (k) { return svcChecks[k].checked; }),
+            towns: townPick.get(), services: Object.keys(svcChecks).filter(function (k) { return svcChecks[k].checked; }),
             seo_title: seoT.value.trim() || null, seo_description: seoD.value.trim() || null, published: pub.checked, updated_at: new Date().toISOString() };
           if (pub.checked && !p.published_at) row.published_at = new Date().toISOString();
           return p.id ? db.update('posts', 'id', p.id, row) : db.insert('posts', row);
@@ -375,41 +417,72 @@
   /* --- photos --- */
   VIEWS.photos = function (root) {
     root.appendChild(h('div', { 'class': 'bar' }, [h('h1', { text: 'Photos' })]));
-    root.appendChild(h('div', { 'class': 'help' }, [h('p', { text: 'Work photos appear first in the photo row under "Real work, real results" on the home page. Before & after pairs get their own slider there. Photos are shrunk automatically before upload.' })]));
+    root.appendChild(h('div', { 'class': 'help' }, [h('p', { text: 'Work photos appear in the photo row on the home page; before & after pairs get their own slider. Pick a town and the photo also shows first in that town\'s Recent work. Pick a service and it shows on that service page. Photos are shrunk automatically before upload.' })]));
     var kindW = h('input', { type: 'radio', name: 'pk', value: 'work', checked: true }), kindB = h('input', { type: 'radio', name: 'pk', value: 'before_after' });
     var f1 = h('input', { type: 'file', accept: 'image/*' }), f2 = h('input', { type: 'file', accept: 'image/*' }), cap = h('input', { maxlength: 60, placeholder: 'Paver patio in Pepper Pike' });
     var l1 = h('span', { text: 'Photo' }), beforeRow = h('label', { hidden: true }, ['Before photo', f2]);
     function kind() { var b = kindB.checked; beforeRow.hidden = !b; l1.textContent = b ? 'After photo' : 'Photo'; }
     kindW.onchange = kind; kindB.onchange = kind;
+    var upTown = townSelect(''), upSvc = serviceSelect('');
     var up = h('button', { 'class': 'btn', type: 'submit', text: 'Upload' });
     var form = h('form', { 'class': 'card stack', novalidate: true }, [h('h2', { text: 'Add photos' }),
       h('div', { 'class': 'row' }, [h('label', { 'class': 'check' }, [kindW, 'Work photo']), h('label', { 'class': 'check' }, [kindB, 'Before & after pair'])]),
-      h('div', { 'class': 'grid2' }, [h('label', null, [l1, f1]), beforeRow]), field('Caption', cap, counter(cap, 40)), h('div', null, [up])]);
+      h('div', { 'class': 'grid2' }, [h('label', null, [l1, f1]), beforeRow]), field('Caption', cap, counter(cap, 40)),
+      h('div', { 'class': 'grid2' }, [field('Town (optional)', upTown, h('span', { 'class': 'count', text: ' Shows first in that town\'s Recent work' })), field('Service (optional)', upSvc, h('span', { 'class': 'count', text: ' Shows on that service page' }))]),
+      h('div', null, [up])]);
     form.onsubmit = function (e) {
       e.preventDefault();
       var isBA = kindB.checked;
       if (!f1.files[0] || (isBA && !f2.files[0])) return toast(isBA ? 'Choose both the before and the after photo.' : 'Choose a photo.', true);
       up.disabled = true; up.textContent = 'Uploading...';
       Promise.all([upload(f1.files[0], cap.value || 'work'), isBA ? upload(f2.files[0], (cap.value || 'work') + '-before') : null])
-        .then(function (u) { return db.insert('photos', { kind: isBA ? 'before_after' : 'work', url: u[0], before_url: u[1], caption: cap.value.trim() || null, active: true, sort: 0 }); })
+        .then(function (u) { return db.insert('photos', { kind: isBA ? 'before_after' : 'work', url: u[0], before_url: u[1], caption: cap.value.trim() || null, town: upTown.value || null, service: upSvc.value || null, active: true, sort: 0 }); })
         .then(function () { toast('Photo added'); form.reset(); kind(); changed(); load(); }, fail)
         .then(function () { up.disabled = false; up.textContent = 'Upload'; });
     };
     var grid = h('div', { 'class': 'photos' });
     root.appendChild(form); root.appendChild(h('h2', { text: 'Your uploaded photos', style: 'margin-top:1.6rem' })); root.appendChild(grid);
-    root.appendChild(h('p', { 'class': 'small muted', text: 'The original photos built into the site stay in place. Lower "order" numbers show first.' }));
+    root.appendChild(h('p', { 'class': 'small muted', text: 'Lower "order" numbers show first.' }));
+    /* Built-in clips and photos (they came with the site): caption, town, service, show/hide. */
+    root.appendChild(h('h2', { text: 'Clips & photos built into the site', style: 'margin-top:1.6rem' }));
+    root.appendChild(h('p', { 'class': 'small muted', text: 'These show in "Recent work" on service and town pages. Fix a caption, pin one to the town where it was taken, or hide it.' }));
+    var bgrid = h('div', { 'class': 'photos' }); root.appendChild(bgrid);
+    function svcNames(list) { return (list || []).map(function (k) { var f = siteData.services.filter(function (x) { return x.slug === k; })[0]; return f ? f.name : k; }).join(', '); }
+    function loadBuiltIn() {
+      db.list('media_edits', 'select=*').then(function (rows) {
+        var ed = {}; rows.forEach(function (r) { ed[r.id] = r; });
+        bgrid.innerHTML = '';
+        (siteData.media || []).forEach(function (m) {
+          var e = ed[m.id] || {};
+          var c = h('textarea', { value: e.caption || m.cap, 'aria-label': 'Caption', rows: 2, style: 'min-height:62px' }), on = h('input', { type: 'checkbox', checked: !e.hidden });
+          var pt = townSelect(e.town || ''), ps = h('select', { 'aria-label': 'Service' }, [h('option', { value: '', text: 'As built: ' + (svcNames(m.svc) || 'none') })].concat(siteData.services.map(function (sv) { return h('option', { value: sv.slug, text: sv.name, selected: sv.slug === e.service ? 'selected' : null }); })));
+          var card = h('div', { 'class': 'card photo' + (e.hidden ? ' off' : '') }, [
+            h('div', { 'class': 'imgs' }, [h('img', { src: m.img, alt: m.cap, loading: 'lazy' })]),
+            h('span', { 'class': 'small muted', text: m.vid ? 'Video clip' : 'Photo' }),
+            field('Caption', c), field('Town', pt), field('Service', ps),
+            h('div', { 'class': 'row' }, [h('label', { 'class': 'check' }, [on, 'Showing']), h('span', { style: 'flex:1' }), h('button', { type: 'button', 'class': 'btn sm ghost', text: 'Save', onclick: function () {
+              var cap = c.value.trim();
+              db.upsert('media_edits', { id: m.id, caption: cap && cap !== m.cap ? cap : null, town: pt.value || null, service: ps.value || null, hidden: !on.checked, updated_at: new Date().toISOString() }, 'id')
+                .then(function () { toast('Saved'); changed(); card.className = 'card photo' + (on.checked ? '' : ' off'); }, function (x) { fail(/media_edits/.test(x.message) ? new Error('Run the update-8 SQL in Supabase first.') : x); });
+            } })])]);
+          bgrid.appendChild(card);
+        });
+      }, function () { bgrid.innerHTML = ''; bgrid.appendChild(h('p', { 'class': 'empty', text: 'Run the update-8 SQL in Supabase to edit these.' })); });
+    }
+    loadBuiltIn();
     function load() {
       db.list('photos', 'select=*&order=sort.asc,created_at.desc').then(function (rows) {
         grid.innerHTML = '';
         if (!rows.length) grid.appendChild(h('p', { 'class': 'empty', text: 'No uploaded photos yet.' }));
         rows.forEach(function (p) {
+          var pt = townSelect(p.town || ''), ps = serviceSelect(p.service || '');
           var on = h('input', { type: 'checkbox', checked: p.active }), c = h('input', { value: p.caption || '', 'aria-label': 'Caption' }), s = h('input', { type: 'number', value: p.sort, style: 'width:5.5rem', 'aria-label': 'Order' });
           var card = h('div', { 'class': 'card photo' + (p.active ? '' : ' off') }, [
             h('div', { 'class': 'imgs' }, [p.before_url ? h('img', { src: p.before_url, alt: 'Before', loading: 'lazy' }) : null, h('img', { src: p.url, alt: p.caption || '', loading: 'lazy' })]),
             h('span', { 'class': 'small muted', text: p.kind === 'before_after' ? 'Before & after' : 'Work photo' }),
-            field('Caption', c), h('div', { 'class': 'row' }, [field('Order', s), h('label', { 'class': 'check' }, [on, 'Showing'])]),
+            field('Caption', c), field('Town', pt), field('Service', ps), h('div', { 'class': 'row' }, [field('Order', s), h('label', { 'class': 'check' }, [on, 'Showing'])]),
             h('div', { 'class': 'row' }, [h('button', { type: 'button', 'class': 'btn sm ghost', text: 'Save', onclick: function () {
-              db.update('photos', 'id', p.id, { caption: c.value.trim() || null, sort: +s.value || 0, active: on.checked }).then(function () { toast('Saved'); changed(); card.className = 'card photo' + (on.checked ? '' : ' off'); }, fail);
+              db.update('photos', 'id', p.id, { caption: c.value.trim() || null, town: pt.value || null, service: ps.value || null, sort: +s.value || 0, active: on.checked }).then(function () { toast('Saved'); changed(); card.className = 'card photo' + (on.checked ? '' : ' off'); }, fail);
             } }), confirmBtn('Delete', function () { db.remove('photos', 'id', p.id).then(function () { toast('Deleted'); changed(); load(); }, fail); })])]);
           grid.appendChild(card);
         });
@@ -420,49 +493,101 @@
 
   /* --- towns --- */
   VIEWS.towns = function (root) {
-    root.appendChild(h('div', { 'class': 'bar' }, [h('h1', { text: 'Towns we serve' }), h('button', { type: 'button', 'class': 'btn', text: 'Add a town', onclick: function () { edit(null); } })]));
-    root.appendChild(h('div', { 'class': 'help' }, [h('p', { text: 'Each town gets its own page (for example /landscaping/beachwood-oh/), a footer link and a spot in the quote form. Tip for Google: write 2 or 3 sentences in each town\'s intro about real work you do there.' })]));
-    var list = h('div', { 'class': 'list' }); root.appendChild(list);
-    function load() {
-      townsCache = null;
-      db.list('towns', 'select=*&order=sort.asc,name.asc').then(function (rows) {
-        townsCache = rows; list.innerHTML = '';
-        rows.forEach(function (t) {
-          list.appendChild(h('div', { 'class': 'card item' }, [t.hero_url ? h('img', { 'class': 'thumb', src: t.hero_url, alt: '' }) : null,
-            h('div', { 'class': 'grow' }, [h('b', { text: t.name }), h('span', { 'class': 'tag', text: t.active ? (t.status === 'growing' ? 'Growing' : 'Core') : 'Hidden' }),
-              h('p', { 'class': 'small muted', style: 'margin:.2rem 0 0', text: '/landscaping/' + t.slug + '-oh/' + (t.intro ? '' : ' · no intro yet') })]),
-            h('button', { type: 'button', 'class': 'btn sm ghost', text: 'Edit', onclick: function () { edit(t); } })]));
+    var filter = lsGet('ce-town-filter') || 'todo';
+    root.appendChild(h('div', { 'class': 'bar' }, [h('h1', { text: 'Towns we serve' }), h('button', { type: 'button', 'class': 'btn sm ghost', text: '+ Town not on the list', onclick: function () { edit(null); } })]));
+    var prog = h('div', { 'class': 'card progress' }); root.appendChild(prog);
+    var find = h('input', { type: 'search', placeholder: 'Find a town...', 'aria-label': 'Find a town' });
+    var seg = h('div', { 'class': 'seg', role: 'group', 'aria-label': 'Show' });
+    [['todo', 'Needs my intro'], ['mine', 'Has my intro'], ['all', 'All'], ['hidden', 'Hidden']].forEach(function (f) {
+      seg.appendChild(h('button', { type: 'button', text: f[1], 'aria-pressed': String(f[0] === filter), onclick: function () { filter = f[0]; lsSet('ce-town-filter', filter); [].forEach.call(seg.children, function (b) { b.setAttribute('aria-pressed', String(b === this)); }, this); draw(); } }));
+    });
+    root.appendChild(h('div', { 'class': 'townbar' }, [find, seg]));
+    var list = h('div', { 'class': 'tgroups' }); root.appendChild(list);
+    var towns = [];
+    function visible() {
+      var q = find.value.trim().toLowerCase();
+      return towns.filter(function (t) {
+        if (q) return t.name.toLowerCase().indexOf(q) >= 0;
+        return filter === 'all' ? true : filter === 'mine' ? t.mine : filter === 'hidden' ? t.hidden : (!t.mine && !t.hidden);
+      });
+    }
+    function draw() {
+      var done = towns.filter(function (t) { return t.mine; }).length, pct = towns.length ? Math.round(done * 100 / towns.length) : 0;
+      prog.innerHTML = '';
+      prog.appendChild(h('div', { 'class': 'row' }, [h('b', { text: done + ' of ' + towns.length + ' towns have your own intro' }), h('span', { 'class': 'muted small', text: 'Towns without one use an intro the site writes for you.' })]));
+      prog.appendChild(h('div', { 'class': 'pbar' }, [h('span', { style: 'width:' + pct + '%' })]));
+      list.innerHTML = '';
+      var vis = visible();
+      if (!vis.length) list.appendChild(h('p', { 'class': 'empty', text: find.value ? 'No town by that name.' : filter === 'todo' ? 'Every town has your intro. Nice work.' : 'Nothing here.' }));
+      countyOrder().forEach(function (cn) {
+        var g = vis.filter(function (t) { return t.county === cn; }); if (!g.length) return;
+        var rows = g.map(function (t) {
+          return h('button', { type: 'button', 'class': 'trow', onclick: function () { edit(t); } }, [
+            h('span', { 'class': 'tname', text: t.name }),
+            h('span', { 'class': 'tag' + (t.hidden ? '' : t.mine ? ' good' : ''), text: t.hidden ? 'Hidden' : t.mine ? 'My intro' : 'Auto intro' }),
+            h('span', { 'class': 'tgo', 'aria-hidden': 'true', text: 'Edit ›' })]);
         });
-      }, fail);
+        list.appendChild(h('section', { 'class': 'tgroup' }, [h('h2', null, [cn === 'Other' ? 'Other towns' : cn + ' County', h('span', { 'class': 'muted small', text: '  ' + g.length })]), h('div', { 'class': 'tlist' }, rows)]));
+      });
+    }
+    find.oninput = draw;
+    function load() {
+      townsCache = null; list.innerHTML = '<p class="muted">Loading towns...</p>';
+      getTowns().then(function (ts) { towns = ts; draw(); }, fail);
+    }
+    function nextAfter(t) {
+      var vis = towns.filter(function (x) { return !x.mine && !x.hidden && x.slug !== t.slug; });
+      var i = towns.indexOf(t); for (var k = i + 1; k < towns.length; k++) if (vis.indexOf(towns[k]) >= 0) return towns[k];
+      return vis[0] || null;
     }
     function edit(t) {
-      var isNew = !t; t = t || { name: '', slug: '', status: 'growing', intro: '', active: true, sort: 100 };
+      var isNew = !t; t = t || { slug: '', name: '', county: 'Other', auto: '', row: null, sheet: false };
+      var r = t.row || { intro: '', active: true, sort: 100 };
       root.innerHTML = '';
-      var name = h('input', { value: t.name }), status = h('select', null, [h('option', { value: 'core', text: 'Core (we serve it regularly)', selected: t.status === 'core' ? 'selected' : null }), h('option', { value: 'growing', text: 'Growing (still adding routes)', selected: t.status === 'growing' ? 'selected' : null })]);
-      var intro = h('textarea', { value: t.intro || '', placeholder: 'We\'ve maintained HOA common areas in ' + (t.name || 'this town') + ' since 2019...' });
-      var heroP = imagePicker('Top photo (wide)', t.hero_url, function () { return name.value + '-top'; }), sideP = imagePicker('Second photo (square)', t.side_url, function () { return name.value + '-side'; });
-      var sort = h('input', { type: 'number', value: t.sort, style: 'max-width:8rem' }), active = h('input', { type: 'checkbox', checked: t.active });
-      var save = h('button', { 'class': 'btn', type: 'submit', text: 'Save town' });
+      var name = h('input', { value: t.name, placeholder: 'Town name' });
+      var intro = h('textarea', { value: r.intro || '', style: 'min-height:150px', placeholder: 'Example: We mow and maintain about a dozen homes in ' + (t.name || 'this town') + ', mostly around ... We also built a paver patio on ... last summer.' });
+      var heroP = imagePicker('Top photo (wide)', r.hero_url, function () { return (t.slug || name.value) + '-top'; }), sideP = imagePicker('Second photo (square)', r.side_url, function () { return (t.slug || name.value) + '-side'; });
+      var active = h('input', { type: 'checkbox', checked: r.active !== false });
+      var save = h('button', { 'class': 'btn', type: 'submit', text: 'Save' });
+      var saveNext = isNew ? null : h('button', { 'class': 'btn ghost', type: 'button', text: 'Save & next town ›' });
+      var path = t.slug ? '/landscaping/' + t.slug + '-oh/' : '';
+      var autoBox = t.auto ? h('div', { 'class': 'autobox' }, [
+        h('p', { 'class': 'small muted', style: 'margin:0', text: r.intro ? 'Without your intro, the page would say:' : 'Right now the page says (written by the site):' }),
+        h('blockquote', { text: t.auto }),
+        h('button', { type: 'button', 'class': 'btn sm ghost', text: 'Start from this text', onclick: function () { intro.value = t.auto; intro.focus(); } })]) : null;
       var form = h('form', { 'class': 'stack', novalidate: true }, [
-        h('div', { 'class': 'bar' }, [h('h1', { text: isNew ? 'Add a town' : t.name }), h('button', { type: 'button', 'class': 'btn sm ghost', text: '← All towns', onclick: function () { show('towns'); } })]),
-        h('div', { 'class': 'card stack' }, [h('div', { 'class': 'grid2' }, [field('Town name', name), field('Status', status)]),
-          field('Intro (shows near the top of the town page)', intro), h('div', { 'class': 'grid2' }, [heroP.el, sideP.el]),
-          h('div', { 'class': 'row' }, [field('Order in lists', sort), h('label', { 'class': 'check' }, [active, 'Show this town on the website'])])]),
-        h('div', { 'class': 'card row' }, [h('span', { 'class': 'small muted', style: 'flex:1', text: isNew ? 'The web address is made from the name.' : 'Web address: /landscaping/' + t.slug + '-oh/' }), save])
+        h('div', { 'class': 'bar' }, [h('button', { type: 'button', 'class': 'btn sm ghost', text: '‹ All towns', onclick: function () { show('towns'); } }),
+          h('h1', { text: isNew ? 'Add a town' : t.name }), path ? h('a', { 'class': 'btn sm ghost', href: path, target: '_blank', rel: 'noopener', text: 'View page ↗' }) : null]),
+        t.sheet ? h('p', { 'class': 'muted small', style: 'margin:-.6rem 0 0', text: [t.county + ' County', t.type, path].filter(Boolean).join(' · ') }) : null,
+        h('div', { 'class': 'card stack' }, [
+          t.sheet ? null : field('Town name', name),
+          field('Your intro: 2 or 3 sentences about real work you do here', intro, h('span', { 'class': 'count', text: ' Streets or neighborhoods, the kind of properties, what you do there. Leave empty to use the automatic intro.' })),
+          autoBox]),
+        h('details', { 'class': 'card more' }, [h('summary', { text: 'Photos and visibility' }), h('div', { 'class': 'stack', style: 'margin-top:.8rem' }, [
+          h('div', { 'class': 'grid2' }, [heroP.el, sideP.el]),
+          h('p', { 'class': 'small muted', style: 'margin:0', text: 'Tip: to show job photos in this town\'s "Recent work", upload them in the Photos tab and pick this town.' }),
+          h('label', { 'class': 'check' }, [active, 'Show this town on the website'])])]),
+        h('div', { 'class': 'card row savebar' }, [h('span', { style: 'flex:1' }), saveNext, save])
       ]);
-      form.onsubmit = function (e) {
-        e.preventDefault();
-        if (!name.value.trim()) return toast('Add the town name.', true);
-        save.disabled = true; save.textContent = 'Saving...';
+      function doSave(goNext) {
+        var nm = t.sheet ? t.name : name.value.trim();
+        if (!nm) return toast('Add the town name.', true);
+        save.disabled = true; if (saveNext) saveNext.disabled = true;
         Promise.all([heroP.get(), sideP.get()]).then(function (u) {
-          var row = { name: name.value.trim(), status: status.value, intro: intro.value.trim() || null, hero_url: u[0], side_url: u[1], sort: +sort.value || 100, active: active.checked };
-          if (isNew) { row.slug = slugify(row.name); return db.insert('towns', row); }
-          return db.update('towns', 'slug', t.slug, row);
-        }).then(function () { toast('Town saved'); townsCache = null; changed(); show('towns'); }, function (e) {
-          fail(/duplicate|unique/i.test(e.message) ? new Error('That town is already on the list.') : e); save.disabled = false; save.textContent = 'Save town';
+          var row = { slug: t.slug || slugify(nm), name: nm, status: 'core', intro: intro.value.trim() || null, hero_url: u[0], side_url: u[1], sort: r.sort || 100, active: active.checked };
+          return isNew ? db.insert('towns', row) : db.upsert('towns', row, 'slug');
+        }).then(function () {
+          toast('Saved ' + nm); changed(); townsCache = null;
+          if (!goNext) return show('towns');
+          return getTowns().then(function (ts) { towns = ts; var cur = ts.filter(function (x) { return x.slug === t.slug; })[0] || t; var n = nextAfter(cur); if (n) edit(n); else show('towns'); });
+        }, function (e) {
+          fail(/duplicate|unique/i.test(e.message) ? new Error('That town is already on the list.') : e); save.disabled = false; if (saveNext) saveNext.disabled = false;
         });
-      };
+      }
+      form.onsubmit = function (e) { e.preventDefault(); doSave(false); };
+      if (saveNext) saveNext.onclick = function () { doSave(true); };
       root.appendChild(form);
+      window.scrollTo(0, 0);
     }
     load();
   };
@@ -475,7 +600,7 @@
     Promise.all([db.list('page_seo', 'select=*'), getTowns()]).then(function (r) {
       var saved = {}; (r[0] || []).forEach(function (x) { saved[x.path] = x; });
       var pages = siteData.pages.concat(siteData.services.map(function (s) { return { path: s.path, name: 'Service: ' + s.name, title: s.title, description: s.description }; }))
-        .concat(r[1].map(function (t) { return { path: '/landscaping/' + t.slug + '-oh/', name: 'Town: ' + t.name, title: 'Landscaping & Lawn Care in ' + t.name + ', OH | Cutting Edge Landscaping & Design', description: 'Lawn care, landscape design, patios, cleanups and commercial snow plowing for homes, HOAs and businesses in ' + t.name + '...' }; }));
+        .concat(r[1].filter(function (t) { return !t.hidden; }).map(function (t) { return { path: '/landscaping/' + t.slug + '-oh/', name: 'Town: ' + t.name, title: 'Landscaping & Lawn Care in ' + t.name + ', OH | Cutting Edge Landscaping & Design', description: 'Lawn care, landscape design, patios, cleanups and commercial snow plowing for homes, HOAs and businesses in ' + t.name + '...' }; }));
       pages.forEach(function (pg) {
         var s = saved[pg.path] || {};
         var t = h('input', { value: s.title || '', placeholder: pg.title }), d = h('textarea', { value: s.description || '', placeholder: pg.description, style: 'min-height:64px' }), k = h('input', { value: s.keyword || '', placeholder: 'e.g. lawn care beachwood oh' });
@@ -494,7 +619,7 @@
     root.appendChild(h('div', { 'class': 'bar' }, [h('h1', { text: 'Settings' })]));
     var hook = h('input', { value: hookUrl || '', placeholder: 'https://api.netlify.com/build_hooks/...' });
     root.appendChild(h('div', { 'class': 'card stack' }, [h('h2', { text: 'Publishing' }),
-      h('p', { 'class': 'muted', style: 'margin:0', text: 'Blog posts, photos, towns and SEO changes go live when the site rebuilds (about a minute). Paste your Netlify build hook here and the admin publishes automatically after each change.' }),
+      h('p', { 'class': 'muted', style: 'margin:0', text: 'Saving in the admin does not change the live site. When you are done for the day, click Publish at the top: everything you saved goes live together in about a minute. Each publish uses Netlify credits (about 20 a month on the free plan), so publish once per editing session.' }),
       field('Netlify build hook URL', hook),
       h('div', { 'class': 'row' }, [h('button', { type: 'button', 'class': 'btn', text: 'Save', onclick: function () {
         db.upsert('settings', { key: 'build_hook', value: hook.value.trim() || null }, 'key').then(function () { hookUrl = hook.value.trim() || null; toast('Saved'); }, fail);
@@ -513,7 +638,7 @@
       db.list('settings', 'select=*&key=eq.build_hook').then(function (r) { hookUrl = r && r[0] && r[0].value || null; }, function () {});
       fetch('/admin/site-data.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) siteData = d; }).catch(function () {})
         .then(function () { show(lsGet('ce-admin-tab') || 'leads'); });
-      if (lsGet('ce-admin-dirty')) setPub('dirty');
+      setPub(pending() ? 'dirty' : 'ok');
     });
   }
   $('loginForm').onsubmit = function (e) {
@@ -524,10 +649,10 @@
       .catch(function (x) { err.textContent = /invalid/i.test(x.message) ? 'Wrong email or password.' : x.message; err.hidden = false; })
       .then(function () { b.disabled = false; b.textContent = 'Sign in'; });
   };
-  $('logout').onclick = signOut;
+  $('logout').onclick = function () { if (pending() && !confirm(pending() + ' change(s) are saved but not live yet. Sign out without publishing?')) return; signOut(); };
   $('pubBtn').onclick = publish;
   [].forEach.call($('tabs').children, function (b) { b.onclick = function () { show(b.dataset.v); }; });
-  window.addEventListener('beforeunload', function () { if (pubTimer) publish(); });
+  window.addEventListener('beforeunload', function (e) { if (pending()) { e.preventDefault(); e.returnValue = ''; } });
 
   if (!SB || !KEY) { document.body.innerHTML = '<p style="padding:2rem">Missing Supabase settings in config.js.</p>'; return; }
   try { session = JSON.parse(lsGet(SKEY) || 'null'); } catch (e) { session = null; }
