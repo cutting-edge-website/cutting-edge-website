@@ -157,3 +157,7 @@ html{-webkit-text-size-adjust:100%}
 .snowopt small{font-size:.72rem;color:var(--muted);font-weight:400}
 .checks .snowopt{grid-column:1/-1}
 .post video.cover{aspect-ratio:auto;max-height:80vh;object-fit:contain;background:#000}
+/* update 9: centered service-area heading */
+.area > .wrap > h2,.area > .wrap > p:first-of-type{text-align:center;margin-left:auto;margin-right:auto}
+.area > .wrap > .rule{margin-left:auto;margin-right:auto}
+.area .more{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.6rem;text-align:center}

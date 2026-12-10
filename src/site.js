@@ -203,7 +203,7 @@
     function show(i, user) {
       cur = i; var x = T[i];
       btns.forEach(function (b, k) { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); b.tabIndex = k === i ? 0 : -1; });
-      pvid.poster = x.p; pvid.src = x.v; pvid.setAttribute('aria-label', x.c); ptag.textContent = x.c; pt.textContent = x.t; pd.textContent = x.d;
+      pvid.poster = x.p; if (x.v) pvid.src = x.v; else { pvid.removeAttribute('src'); pvid.load(); } pvid.setAttribute('aria-label', x.c); ptag.textContent = x.c; pt.textContent = x.t; pd.textContent = x.d;
       var pm = $('pmore'); if (pm) pm.href = '/services/' + KEYS[i] + '/';
       pl.innerHTML = ''; x.b.forEach(function (s) { pl.appendChild(h('li', { text: s })); }); refreshAdd();
       if (user || seen) play(pvid);

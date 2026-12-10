@@ -20,7 +20,54 @@ const slugify = (s) => String(s).toLowerCase().replace(/&/g, " and ").replace(/[
 const townPath = (slug) => `/landscaping/${slug}-oh/`;
 const svcPath = (slug) => `/services/${slug}/`;
 const fmtDate = (d) => new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" });
-function write(rel, content) { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content); }
+function write(rel, content) {
+  if (rel.endsWith(".html")) content = siteImages(rel, content);
+  const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content);
+}
+// ---------- site images: the built-in photos on page layouts (banners, home strip, before/afters, cards) ----------
+// Every page is scanned as it is written. Each image is listed for the admin ("Site images"), and edits saved there
+// (media_edits rows whose id is the image path) are applied: a caption becomes the alt text and any caption under it;
+// hiding removes a photo from a strip or gallery, or swaps a banner for another photo so no page loses its top image.
+let IMG_EDITS = {};
+const SITE_IMGS = new Map();
+const SKIP_IMG = /logo|icon|favicon/;
+const groupOf = (rel) => rel === "index.html" ? "Home page" : rel.startsWith("services/") ? "Service pages" : rel.startsWith("landscaping/") ? "Town pages" : "Other pages";
+function noteImg(src, alt, rel, label) {
+  if (!src.startsWith("/assets/img/") || SKIP_IMG.test(src)) return;
+  const it = SITE_IMGS.get(src) || { id: src, kind: "img", alt: "", group: groupOf(rel), label, pages: new Set() };
+  if (!it.alt && alt) it.alt = alt; it.pages.add(rel); SITE_IMGS.set(src, it);
+}
+const hiddenImg = (src) => IMG_EDITS[src] && IMG_EDITS[src].hidden;
+function swapFor(src) {
+  const pool = [...new Set(["/assets/img/towns/h0.jpg", "/assets/img/towns/h1.jpg", "/assets/img/towns/h2.jpg", "/assets/img/towns/h3.jpg", "/assets/img/towns/h4.jpg", "/assets/img/towns/h5.jpg", "/assets/img/towns/h7.jpg", "/assets/img/towns/w_autumn.jpg", "/assets/img/towns/w_boxwood.jpg", "/assets/img/towns/w_leaves.jpg", "/assets/img/b36bfa26c3.jpg"])].filter((x) => x !== src && !hiddenImg(x));
+  return pool.length ? pool[[...src].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % pool.length] : src;
+}
+const attr = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}="([^"]*)"`)); return m ? m[1] : null; };
+const setAttr = (tag, name, val) => tag.match(new RegExp(`\\s${name}="[^"]*"`)) ? tag.replace(new RegExp(`(\\s${name}=")[^"]*"`), `$1${esc(val)}"`) : tag.replace(/^<img/, `<img ${name}="${esc(val)}"`);
+function siteImages(rel, html) {
+  // 1. figures (home photo strip, before & after pairs): a figure is one item, named by its first photo
+  html = html.replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/g, (fig) => {
+    const first = fig.match(/<img\b[^>]*>/); if (!first) return fig;
+    const src = attr(first[0], "src") || "";
+    if (!src.startsWith("/assets/img/") || SKIP_IMG.test(src)) return fig;
+    const pair = /class="ba"/.test(fig);
+    noteImg(src, attr(first[0], "alt") || (fig.match(/<figcaption>([^<]*)/) || [])[1], rel, pair ? "Before & after pair" : "Gallery photo");
+    const e = IMG_EDITS[src]; if (!e) return fig.replace(/<img\b/g, "<img data-si");
+    if (e.hidden) return "";
+    if (e.caption) { fig = fig.replace(first[0], setAttr(first[0], "alt", e.caption)); fig = fig.replace(/<figcaption>[^<]*/, `<figcaption>${esc(e.caption)}`); }
+    return fig.replace(/<img\b/g, "<img data-si");
+  });
+  // 2. every other photo (banners, intro photos, cards): caption -> alt text, hidden -> another photo
+  html = html.replace(/<img\b(?! data-si)[^>]*>/g, (tag) => {
+    const src = attr(tag, "src") || "";
+    if (!src.startsWith("/assets/img/") || SKIP_IMG.test(src)) return tag;
+    noteImg(src, attr(tag, "alt"), rel, /fetchpriority|class="bg/.test(tag) ? "Banner" : "Photo");
+    const e = IMG_EDITS[src]; if (!e) return tag;
+    if (e.hidden) { const n = swapFor(src), ne = IMG_EDITS[n]; tag = setAttr(tag, "src", n); return ne && ne.caption ? setAttr(tag, "alt", ne.caption) : tag; }
+    return e.caption && attr(tag, "alt") !== "" ? setAttr(tag, "alt", e.caption) : tag;
+  });
+  return html.replace(/<img data-si/g, "<img");
+}
 function copyDir(src, dst) {
   if (!fs.existsSync(src)) return;
   fs.mkdirSync(dst, { recursive: true });
@@ -83,6 +130,7 @@ const CITIES = JSON.parse(read("data/cities.json")).cities;
 // Built-in clips and photos (data/media.json), with any caption / town / service / hide edits made in the admin.
 const MEDIA_ALL = JSON.parse(read("data/media.json"));
 const MEDIA_EDITS = Object.fromEntries((dbMediaEdits || []).map((e) => [e.id, e]));
+IMG_EDITS = MEDIA_EDITS;
 const MEDIA = MEDIA_ALL.filter((m) => !(MEDIA_EDITS[m.id] && MEDIA_EDITS[m.id].hidden)).map((m) => {
   const e = MEDIA_EDITS[m.id]; if (!e) return m;
   return { ...m, cap: e.caption || m.cap, svc: e.service ? [e.service] : m.svc, town: e.town || null };
@@ -128,7 +176,10 @@ const POSTS = (dbPosts || SEED.posts || []).slice().sort((a, b) => String(b.publ
 const PHOTOS = dbPhotos || [];
 const SEO = Object.fromEntries((dbSeo || []).map((r) => [r.path, r]));
 const ANN = (dbAnn || []).find((a) => (!a.starts_on || a.starts_on <= today) && (!a.ends_on || a.ends_on >= today)) || null;
-const SERVICES = SEED.services, TABS = SEED.tabs;
+const SERVICES = SEED.services;
+// Service-tab videos: a caption edit changes the tab's tag line; hiding a video leaves its still photo in place.
+const TAB_VIDEOS = SEED.tabs.map((t) => ({ id: t.v, kind: "video", poster: t.p, alt: t.c, group: "Home page service videos", label: "Service video: " + t.t, pages: 9 }));
+const TABS = SEED.tabs.map((t) => { const e = MEDIA_EDITS[t.v]; if (!e) return t; return { ...t, c: e.caption || t.c, v: e.hidden ? "" : t.v }; });
 const SVC = Object.fromEntries(SERVICES.map((s) => [s.slug, s]));
 
 // ---------- geography: distance from our base, counties, shaded service area ----------
@@ -181,7 +232,7 @@ const siteJs = read("src/site.js");
 const jsName = `site.${crypto.createHash("md5").update(siteJs + JSON.stringify(CONFIG)).digest("hex").slice(0, 8)}.js`;
 const HEADER = read("src/header.html");
 const FOOTER = read("src/footer.html")
-  .replace("{{FSVC}}", SERVICES.map((s) => `<li><a href="${svcPath(s.slug)}">${esc(s.name)}</a></li>`).join(""))
+  .replace("{{FSVC}}", `<li><a href="/residential/">Residential</a></li>` + SERVICES.map((s) => `<li><a href="${svcPath(s.slug)}">${esc(s.name)}</a></li>`).join(""))
   .replace("{{FTOWN}}", COUNTY_ORDER.map((n) => `<li><a href="/service-area/#${slugify(n)}-county">${n} County</a></li>`).join("") + `<li><a href="/service-area/">All ${TOWNS.length} communities</a></li>`);
 const QUOTE = read("src/quote.html").replace('<form id="quoteForm" novalidate>',
   '<form id="quoteForm" novalidate><div class="hp" aria-hidden="true"><label>Leave this empty<input id="q-hp" tabindex="-1" autocomplete="off"></label></div>');
@@ -216,7 +267,8 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:url" content="${url}">
 ${image ? `<meta property="og:image" content="${image.startsWith("http") ? image : CONFIG.siteUrl + image}">` : ""}
 <meta name="theme-color" content="#0a0a0b">
-<link rel="icon" type="image/png" href="${LOGO}">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
@@ -290,7 +342,7 @@ function areaSection() {
   const body = `<main id="top">\n${HOME0.replace("{{QUOTE}}", QUOTE).replace("{{ADMIN_SHOTS}}", shots).replace("{{ADMIN_BA}}", bas).replace("{{BLOG_TEASER}}", teaser).replace("{{AREA}}", areaSection())}</main>
 <script type="application/json" id="tabs-data">${JSON.stringify({ tabs: TABS, keys: SEED.tab_keys }).replace(/</g, "\\u003c")}</script>`;
   const heroImg = (HOME.match(/<img class="bg on"[^>]*src="([^"]+)"/) || [])[1];
-  write("index.html", shell({ urlPath: "/", title: "Landscaping, Lawn Care & Snow Removal | Cleveland East Side | Cutting Edge",
+  write("index.html", shell({ urlPath: "/", title: "Landscaping, Lawn Care & Commercial Snow Removal | Cleveland, OH | Cutting Edge",
     description: "Landscaping, lawn care, patios and commercial snow plowing for Cleveland's east side, from Cutting Edge Landscaping & Design in South Euclid, OH. Free quotes: (216) 282-3995.",
     body, image: heroImg, jsonld: `<script type="application/ld+json">${JSONLD}</script>\n${LEAFLET_CSS}`, extraScripts: LEAFLET_JS }));
   sitemap.push("/");
@@ -299,7 +351,7 @@ function areaSection() {
 // ---------- service pages ----------
 for (const s of SERVICES) {
   const tab = s.tab != null ? TABS[s.tab] : null;
-  const media = tab ? `<video muted loop playsinline preload="none" poster="${esc(tab.p)}" src="${esc(tab.v)}" aria-label="${esc(tab.c)}" data-autoplay></video>`
+  const media = tab && !tab.v ? `<img src="${esc(tab.p)}" alt="${esc(tab.c)}" loading="lazy">` : tab ? `<video muted loop playsinline preload="none" poster="${esc(tab.p)}" src="${esc(tab.v)}" aria-label="${esc(tab.c)}" data-autoplay></video>`
     : `<img src="${esc(svcHero(s))}" alt="${esc(s.name)}" loading="lazy">`;
   const snowBtn = s.snow ? `<button type="button" class="btn ghost" id="snowbtn">Request a snow contract</button>` : "";
   const body = `<main>
@@ -388,6 +440,42 @@ ${quoteBlock(`Free quote in ${t.name}`, "Tell us what you need. We call back, us
   sitemap.push(townPath(t.slug));
 }
 
+// ---------- residential page ----------
+// Targets homeowner searches ("residential landscaping"); each service page keeps its own service keywords,
+// and Commercial & HOA keeps the commercial ones. So this page is an overview that links out, not a copy.
+const RES_SLUGS = ["lawn-care", "trimming", "mulch-beds", "landscape-design", "patios-hardscape", "pressure-washing", "cleanups"];
+{
+  const resSvc = RES_SLUGS.map((k) => SVC[k]).filter(Boolean);
+  const resMedia = MEDIA.filter((m) => m.svc.some((x) => RES_SLUGS.includes(x)) && !m.svc.includes("snow-removal") && !m.svc.includes("commercial-hoa")).slice(0, 6);
+  const faq = [
+    ["Do you plow residential driveways?", "No. Our snow and ice management is for commercial properties only: businesses, HOAs, property managers and municipal sites."],
+    ["How do quotes work?", "Send a request or call 216-282-3995. We set up a free walkthrough at your home and send an itemized quote, with a price for each line, before any work starts."],
+    ["When does mowing season run?", "Weekly mowing runs April through November, with spring and fall cleanups on either side."],
+    ["Which towns do you serve?", `${TOWNS.length} communities across ${COUNTIES.filter((c) => c.name !== "Other").map((c) => c.name).join(", ").replace(/, ([^,]*)$/, " and $1")} counties. See the service area page for the full list.`],
+  ];
+  const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  const body = `<main>
+${hero([["Home", "/"], ["Residential"]], "Residential Landscaping", "Lawn care, landscape beds, patios, cleanups and pressure washing for homeowners across Northeast Ohio, from one reliable crew.", "/assets/img/towns/h1.jpg")}
+<div class="wrap pg-body"><div>
+<p class="townintro">Your home gets the same Cutting Edge crew every visit, and a free walkthrough before any work starts. From weekly mowing to a new paver patio, you deal with one company that shows up when it says it will and keeps you posted.</p>
+<h2>Services for your home</h2>
+<div class="svcgrid">${resSvc.map((x) => `<a href="${svcPath(x.slug)}"><b>${esc(x.name)}</b><span>${esc(x.line)}</span></a>`).join("")}</div>
+<h2>How it works</h2>
+<ol class="steps3"><li><b>Tell us what you need</b><span>Send a quote request or call 216-282-3995.</span></li><li><b>Free walkthrough</b><span>We walk your property with you and send an itemized quote.</span></li><li><b>Same crew, every visit</b><span>Your crew knows your property and your preferences.</span></li></ol>
+${resMedia.length ? `<h2>Recent work at homes</h2>${workGrid(resMedia)}` : ""}
+<p class="small">Looking for snow removal? Our snow and ice management is for <a href="/services/snow-removal/">commercial properties</a> only.</p>
+<h2>Common questions</h2><div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}${q.startsWith("Which towns") ? ` <a href="/service-area/">Service area</a>` : ""}</p></details>`).join("")}</div>
+</div>
+<div class="pg-side"><div class="sidecard"><h3>Get a quote for your home</h3><p>Four quick steps. We call back, usually within one business day.</p><a class="btn sm" href="#quote">Start my quote</a></div></div></div>
+${revBlock("What homeowners say")}
+${quoteBlock("Free quote for your home", "Tell us what you need. We call back, usually within one business day.", { type: "Residential", source: "residential" })}
+</main>`;
+  write("residential/index.html", shell({ urlPath: "/residential/", title: `Residential Landscaping Services in Cleveland, OH | ${SITE}`,
+    description: `Lawn care, landscape beds, patios, cleanups and pressure washing for homeowners in ${TOWNS.length} Northeast Ohio communities. Free walkthrough and itemized quote: ${PHONE}.`,
+    body, image: "/assets/img/towns/h1.jpg", jsonld: `<script type="application/ld+json">${JSON.stringify(faqLd).replace(/</g, "\\u003c")}</script>` }));
+  sitemap.push("/residential/");
+}
+
 // ---------- service area page ----------
 {
   const body = `<main>
@@ -440,7 +528,7 @@ ${quoteBlock("Want results like this?", "Four quick steps. We call back, usually
 <div class="tcard"><h2>Thank you</h2><p>Every review helps a local, family-run crew. Questions about your service? Call <a href="${TEL}">${PHONE}</a> and an owner will help.</p></div></div></div></main>`;
   write("review/index.html", shell({ urlPath: "/review/", title: `Leave a Review | ${SITE}`, description: "Leave Cutting Edge Landscaping & Design a Google review.", body, hasQuote: false,
     extraScripts: '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>' }));
-  const rbody = `<main><div class="wrap tool"><p class="crumbs"><a href="/">Home</a> / Refer a neighbor</p><h1>Refer a neighbor</h1>
+  const rbody = `<main><div class="wrap tool"><p class="crumbs"><a href="/">Home</a> / Refer Us</p><h1>Refer Us</h1>
 <p class="lead">Most of our new clients come from people like you. If you know a neighbor, friend, business owner or property manager who needs a reliable crew, send them our way and we'll take great care of them.</p>
 <ol class="steps3"><li><b>Tell us who</b><span>Fill in the form below, or just give them our number: 216-282-3995.</span></li><li><b>We reach out</b><span>We contact them, set up a free walkthrough and send an itemized quote.</span></li><li><b>We keep you posted</b><span>We let you know when we've connected. Thank you for trusting us with the people you know.</span></li></ol>
 <form class="mform" id="referForm" novalidate><h2>Who should we contact?</h2><div class="hp" aria-hidden="true"><label>Leave this empty<input id="r-hp" tabindex="-1" autocomplete="off"></label></div>
@@ -449,7 +537,7 @@ ${quoteBlock("Want results like this?", "Four quick steps. We call back, usually
 <div class="field"><label for="r-note">What do they need?</label><textarea id="r-note" placeholder="Lawn care, a patio, snow for their business..."></textarea></div>
 <button class="btn" type="submit">Send referral</button><p class="note" id="r-err" role="alert" hidden></p></form>
 <div class="mform result" id="referDone" hidden></div></div></main>`;
-  write("refer/index.html", shell({ urlPath: "/refer/", title: `Client Referrals | ${SITE}`, description: "Know someone who needs a reliable landscaping or commercial snow crew? Refer them to Cutting Edge Landscaping & Design.", body: rbody, hasQuote: false }));
+  write("refer/index.html", shell({ urlPath: "/refer/", title: `Refer Us | ${SITE}`, description: "Know someone who needs a reliable landscaping or commercial snow crew? Refer them to Cutting Edge Landscaping & Design.", body: rbody, hasQuote: false }));
   sitemap.push("/refer/", "/review/");
   write("404.html", shell({ urlPath: "/404", title: `Page not found | ${SITE}`, description: "That page isn't here.", noindex: true, hasQuote: false,
     body: `<main><div class="wrap tool"><h1>That page isn't here</h1><p class="lead">It may have moved when we rebuilt the site. Try one of these:</p><p><a class="btn" href="/">Home</a> <a class="btn ghost" href="/#services">Services</a> <a class="btn ghost" href="/#quote">Free quote</a></p></div></main>` }));
@@ -466,11 +554,13 @@ write("forms.html", forms);
 copyDir(path.join(ROOT, "src/admin"), path.join(OUT, "admin"));
 write("admin/site-data.json", JSON.stringify({
   // every place on the Service Cities sheet, with the intro the site writes when the admin has none
+  siteImages: TAB_VIDEOS.concat([...SITE_IMGS.values()].map((i) => ({ ...i, pages: i.pages.size }))),
   media: MEDIA_ALL.filter((m) => m.svc.length).map((m) => ({ id: m.id, img: m.img, vid: m.vid || null, cap: m.cap, svc: m.svc })),
   cities: CITIES.map((c) => ({ slug: c.slug, name: c.name, county: c.county, type: c.type, auto: townIntro({ ...c, intro: null }, nearby({ ...c }, 8)).join("\n\n") })),
   counties: COUNTY_ORDER,
   services: SERVICES.map((s) => ({ slug: s.slug, name: s.name, path: svcPath(s.slug), title: `${s.h1} in Cleveland, OH | ${SITE}`, description: `${s.lead} Free quotes: ${PHONE}.` })),
-  pages: [{ path: "/", name: "Home page", title: "Landscaping, Lawn Care & Snow Removal | Cleveland East Side | Cutting Edge", description: "Landscaping, lawn care, patios and commercial snow plowing for Cleveland's east side, from Cutting Edge Landscaping & Design in South Euclid, OH. Free quotes: (216) 282-3995." },
+  pages: [{ path: "/", name: "Home page", title: "Landscaping, Lawn Care & Commercial Snow Removal | Cleveland, OH | Cutting Edge", description: "Landscaping, lawn care, patios and commercial snow plowing for Cleveland's east side, from Cutting Edge Landscaping & Design in South Euclid, OH. Free quotes: (216) 282-3995." },
+    { path: "/residential/", name: "Residential", title: `Residential Landscaping Services in Cleveland, OH | ${SITE}`, description: "Lawn care, landscape beds, patios, cleanups and pressure washing for homeowners across Northeast Ohio." },
     { path: "/service-area/", name: "Service area", title: `Service Area: ${TOWNS.length} Towns in Northeast Ohio | ${SITE}`, description: `Cutting Edge Landscaping & Design serves ${TOWNS.length} communities across Northeast Ohio.` },
     { path: "/blog/", name: "Blog", title: `Blog | ${SITE}`, description: "Landscaping tips, project spotlights and news from Cutting Edge Landscaping & Design on Cleveland's east side." }],
   builtAt: new Date().toISOString(), usingDb,

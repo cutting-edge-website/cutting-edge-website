@@ -315,6 +315,23 @@
       townsCache = out; return out;
     });
   }
+  /* Full-size viewer: click any photo or clip thumbnail in the admin. */
+  function openViewer(src, vid, cap) {
+    var box = h('div', { 'class': 'viewer', role: 'dialog', 'aria-modal': 'true', 'aria-label': cap || 'Photo' });
+    var close = h('button', { type: 'button', 'class': 'vclose', 'aria-label': 'Close', text: '×' });
+    var media = vid ? h('video', { src: vid, poster: src, controls: true, autoplay: true, muted: true, loop: true, playsinline: true }) : h('img', { src: src, alt: cap || '' });
+    box.appendChild(h('div', { 'class': 'vinner' }, [media, cap ? h('p', { text: cap }) : null]));
+    box.appendChild(close);
+    function done() { document.removeEventListener('keydown', key); box.remove(); }
+    function key(e) { if (e.key === 'Escape') done(); }
+    close.onclick = done; box.onclick = function (e) { if (e.target === box) done(); };
+    document.addEventListener('keydown', key); document.body.appendChild(box); close.focus();
+  }
+  function thumb(src, vid, cap) {
+    var b = h('button', { type: 'button', 'class': 'thumbbtn', 'aria-label': 'View ' + (vid ? 'video' : 'photo') + ' full size' }, [h('img', { src: src, alt: cap || '', loading: 'lazy' }), vid ? h('span', { 'class': 'play', 'aria-hidden': 'true', text: '▶' }) : null]);
+    b.onclick = function () { openViewer(src, vid, cap); };
+    return b;
+  }
   function countyOrder() { return (siteData.counties || []).concat(['Other']); }
   /* A town picker with a search box: tick towns, ticked ones stay listed first. */
   function townPicker(selected) {
@@ -457,8 +474,8 @@
           var c = h('textarea', { value: e.caption || m.cap, 'aria-label': 'Caption', rows: 2, style: 'min-height:62px' }), on = h('input', { type: 'checkbox', checked: !e.hidden });
           var pt = townSelect(e.town || ''), ps = h('select', { 'aria-label': 'Service' }, [h('option', { value: '', text: 'As built: ' + (svcNames(m.svc) || 'none') })].concat(siteData.services.map(function (sv) { return h('option', { value: sv.slug, text: sv.name, selected: sv.slug === e.service ? 'selected' : null }); })));
           var card = h('div', { 'class': 'card photo' + (e.hidden ? ' off' : '') }, [
-            h('div', { 'class': 'imgs' }, [h('img', { src: m.img, alt: m.cap, loading: 'lazy' })]),
-            h('span', { 'class': 'small muted', text: m.vid ? 'Video clip' : 'Photo' }),
+            h('div', { 'class': 'imgs' }, [thumb(m.img, m.vid, e.caption || m.cap)]),
+            h('span', { 'class': 'small muted', text: (m.vid ? 'Video clip' : 'Photo') + ' · click to view' }),
             field('Caption', c), field('Town', pt), field('Service', ps),
             h('div', { 'class': 'row' }, [h('label', { 'class': 'check' }, [on, 'Showing']), h('span', { style: 'flex:1' }), h('button', { type: 'button', 'class': 'btn sm ghost', text: 'Save', onclick: function () {
               var cap = c.value.trim();
@@ -470,6 +487,39 @@
       }, function () { bgrid.innerHTML = ''; bgrid.appendChild(h('p', { 'class': 'empty', text: 'Run the update-8 SQL in Supabase to edit these.' })); });
     }
     loadBuiltIn();
+    /* Site images: every other photo and video built into the page layouts. */
+    root.appendChild(h('h2', { text: 'Site images', style: 'margin-top:1.6rem' }));
+    root.appendChild(h('p', { 'class': 'small muted', text: 'The photos and videos built into the page layouts. A caption becomes the photo\'s description for Google and shows under it where the page has a caption. Hiding a gallery photo or before & after pair removes it; hiding a banner puts another photo in its place; hiding a service video leaves its still photo.' }));
+    var sgrid = h('div'); root.appendChild(sgrid);
+    function loadSiteImages() {
+      db.list('media_edits', 'select=*').then(function (rows) {
+        var ed = {}; rows.forEach(function (r) { ed[r.id] = r; });
+        sgrid.innerHTML = '';
+        var list = siteData.siteImages || [], groups = [];
+        list.forEach(function (it) { if (groups.indexOf(it.group) < 0) groups.push(it.group); });
+        groups.forEach(function (g) {
+          var items = list.filter(function (it) { return it.group === g; });
+          var grid = h('div', { 'class': 'photos' });
+          items.forEach(function (it) {
+            var e = ed[it.id] || {}, isVid = it.kind === 'video';
+            var c = h('textarea', { value: e.caption || it.alt || '', 'aria-label': 'Caption', rows: 2, style: 'min-height:62px', placeholder: 'Describe the photo' });
+            var on = h('input', { type: 'checkbox', checked: !e.hidden });
+            var card = h('div', { 'class': 'card photo' + (e.hidden ? ' off' : '') }, [
+              h('div', { 'class': 'imgs' }, [thumb(isVid ? it.poster : it.id, isVid ? it.id : null, e.caption || it.alt)]),
+              h('span', { 'class': 'small muted', text: it.label + ' · ' + (it.pages === 1 ? 'on 1 page' : 'on ' + it.pages + ' pages') }),
+              field('Caption', c),
+              h('div', { 'class': 'row' }, [h('label', { 'class': 'check' }, [on, 'Showing']), h('span', { style: 'flex:1' }), h('button', { type: 'button', 'class': 'btn sm ghost', text: 'Save', onclick: function () {
+                var cap = c.value.trim();
+                db.upsert('media_edits', { id: it.id, caption: cap && cap !== it.alt ? cap : null, town: null, service: null, hidden: !on.checked, updated_at: new Date().toISOString() }, 'id')
+                  .then(function () { toast('Saved'); changed(); card.className = 'card photo' + (on.checked ? '' : ' off'); }, fail);
+              } })])]);
+            grid.appendChild(card);
+          });
+          sgrid.appendChild(h('details', { 'class': 'card more', style: 'margin-top:.8rem' }, [h('summary', { text: g + ' (' + items.length + ')' }), h('div', { style: 'margin-top:.8rem' }, [grid])]));
+        });
+      }, function () { sgrid.innerHTML = ''; sgrid.appendChild(h('p', { 'class': 'empty', text: 'Could not load site images. Refresh and try again.' })); });
+    }
+    loadSiteImages();
     function load() {
       db.list('photos', 'select=*&order=sort.asc,created_at.desc').then(function (rows) {
         grid.innerHTML = '';
@@ -478,7 +528,7 @@
           var pt = townSelect(p.town || ''), ps = serviceSelect(p.service || '');
           var on = h('input', { type: 'checkbox', checked: p.active }), c = h('input', { value: p.caption || '', 'aria-label': 'Caption' }), s = h('input', { type: 'number', value: p.sort, style: 'width:5.5rem', 'aria-label': 'Order' });
           var card = h('div', { 'class': 'card photo' + (p.active ? '' : ' off') }, [
-            h('div', { 'class': 'imgs' }, [p.before_url ? h('img', { src: p.before_url, alt: 'Before', loading: 'lazy' }) : null, h('img', { src: p.url, alt: p.caption || '', loading: 'lazy' })]),
+            h('div', { 'class': 'imgs' }, [p.before_url ? thumb(p.before_url, null, 'Before') : null, thumb(p.url, null, p.caption || '')]),
             h('span', { 'class': 'small muted', text: p.kind === 'before_after' ? 'Before & after' : 'Work photo' }),
             field('Caption', c), field('Town', pt), field('Service', ps), h('div', { 'class': 'row' }, [field('Order', s), h('label', { 'class': 'check' }, [on, 'Showing'])]),
             h('div', { 'class': 'row' }, [h('button', { type: 'button', 'class': 'btn sm ghost', text: 'Save', onclick: function () {
@@ -551,6 +601,16 @@
       var save = h('button', { 'class': 'btn', type: 'submit', text: 'Save' });
       var saveNext = isNew ? null : h('button', { 'class': 'btn ghost', type: 'button', text: 'Save & next town ›' });
       var path = t.slug ? '/landscaping/' + t.slug + '-oh/' : '';
+      var pinned = h('div', { 'class': 'stack' }, [h('p', { 'class': 'small muted', style: 'margin:0', text: 'Loading photos pinned to this town...' })]);
+      if (t.slug) Promise.all([db.list('media_edits', 'select=id,caption&town=eq.' + encodeURIComponent(t.slug)), db.list('photos', 'select=url,caption&town=eq.' + encodeURIComponent(t.slug))]).then(function (r) {
+        pinned.innerHTML = '';
+        var items = r[1].map(function (p) { return { img: p.url, vid: null, cap: p.caption }; }).concat(r[0].map(function (e) {
+          var m = (siteData.media || []).filter(function (x) { return x.id === e.id; })[0]; return m ? { img: m.img, vid: m.vid, cap: e.caption || m.cap } : null; }).filter(Boolean));
+        pinned.appendChild(h('b', { text: items.length ? 'Photos pinned to ' + t.name + ' (' + items.length + ')' : 'No photos pinned to ' + t.name + ' yet' }));
+        if (items.length) pinned.appendChild(h('div', { 'class': 'pinrow' }, items.map(function (m) { return thumb(m.img, m.vid, m.cap); })));
+        pinned.appendChild(h('p', { 'class': 'small muted', style: 'margin:0', text: 'Pinned photos show first in this town\'s Recent work. To pin more, open the Photos tab and pick ' + t.name + ' as the town.' }));
+        pinned.appendChild(h('button', { type: 'button', 'class': 'btn sm ghost', style: 'justify-self:start', text: 'Open the Photos tab', onclick: function () { show('photos'); } }));
+      }, function () { pinned.innerHTML = ''; });
       var autoBox = t.auto ? h('div', { 'class': 'autobox' }, [
         h('p', { 'class': 'small muted', style: 'margin:0', text: r.intro ? 'Without your intro, the page would say:' : 'Right now the page says (written by the site):' }),
         h('blockquote', { text: t.auto }),
@@ -563,9 +623,9 @@
           t.sheet ? null : field('Town name', name),
           field('Your intro: 2 or 3 sentences about real work you do here', intro, h('span', { 'class': 'count', text: ' Streets or neighborhoods, the kind of properties, what you do there. Leave empty to use the automatic intro.' })),
           autoBox]),
-        h('details', { 'class': 'card more' }, [h('summary', { text: 'Photos and visibility' }), h('div', { 'class': 'stack', style: 'margin-top:.8rem' }, [
+        h('details', { 'class': 'card more' }, [h('summary', { text: 'Photos, pinned clips and visibility' }), h('div', { 'class': 'stack', style: 'margin-top:.8rem' }, [
           h('div', { 'class': 'grid2' }, [heroP.el, sideP.el]),
-          h('p', { 'class': 'small muted', style: 'margin:0', text: 'Tip: to show job photos in this town\'s "Recent work", upload them in the Photos tab and pick this town.' }),
+          pinned,
           h('label', { 'class': 'check' }, [active, 'Show this town on the website'])])]),
         h('div', { 'class': 'card row savebar' }, [h('span', { style: 'flex:1' }), saveNext, save])
       ]);
