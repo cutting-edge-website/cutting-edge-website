@@ -191,18 +191,8 @@ const COUNTY_ORDER = ["Cuyahoga", "Lake", "Geauga", "Summit", "Medina", "Portage
 const COUNTIES = COUNTY_ORDER.map((n) => ({ name: n, slug: slugify(n) + "-county", towns: TOWNS.filter((t) => t.county === n).sort((a, b) => a.name.localeCompare(b.name)) }))
   .concat([{ name: "Other", slug: "other", towns: TOWNS.filter((t) => !COUNTY_ORDER.includes(t.county)) }]).filter((c) => c.towns.length);
 const nearby = (t, n) => TOWNS.filter((o) => o.slug !== t.slug && COORDS[o.slug]).sort((a, b) => miles(COORDS[t.slug], COORDS[a.slug]) - miles(COORDS[t.slug], COORDS[b.slug])).slice(0, n);
-// shaded area = convex hull of every town we serve, pushed out about 3 miles
-const AREA = (() => {
-  const pts = TOWNS.map((t) => COORDS[t.slug]).filter(Boolean).map(([la, lo]) => [lo, la]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  if (pts.length < 3) return [];
-  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo = [], hi = [];
-  for (const p of pts) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
-  for (const p of pts.slice().reverse()) { while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
-  const hull = lo.slice(0, -1).concat(hi.slice(0, -1));
-  const cx = hull.reduce((s, p) => s + p[0], 0) / hull.length, cy = hull.reduce((s, p) => s + p[1], 0) / hull.length;
-  return hull.map(([x, y]) => { const dx = (x - cx) * 0.77, dy = y - cy, d = Math.hypot(dx, dy) || 1; return [+(y + (dy / d) * 0.045).toFixed(4), +(x + (dx / d) * 0.045 / 0.77).toFixed(4)]; });
-})();
+// shaded area = a soft circle around every town we serve, so the shading follows the real coverage (no filled-in gaps)
+const COVER = TOWNS.map((t) => COORDS[t.slug]).filter(Boolean).map(([la, lo]) => [+la.toFixed(4), +lo.toFixed(4)]);
 const hashOf = (s) => [...String(s)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 // recent-work media (data/media.json). These clips carry location data that puts them near these towns:
 const MEDIA_NEAR = { v01: ["orange", "pepper-pike", "moreland-hills", "woodmere"], v04: ["russell-township", "south-russell", "newbury-township"], v09: ["cleveland-heights", "university-heights", "east-cleveland"], s02: ["kirtland", "willoughby-hills", "waite-hill", "willoughby"], l22: ["mayfield-heights", "pepper-pike", "lyndhurst"] };
@@ -318,7 +308,7 @@ const LEAFLET_JS = '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/
 const pinOf = (t, extra = {}) => ({ n: t.name + (t.slug === "south-euclid" ? " (our base)" : ""), u: townPath(t.slug), c: COORDS[t.slug], k: t.slug === "south-euclid" ? "HQ" : "", hq: t.slug === "south-euclid", ...extra });
 function mapFig(pins, label, cls = "", cap = "Shaded: where our crews work. Tap a pin for that town's page.") {
   return `<figure class="map livemap ${cls}"><div id="svcmap" role="region" aria-label="${esc(label)}"></div><figcaption>${esc(cap)} Map &copy; OpenStreetMap contributors.</figcaption></figure>
-<script type="application/json" id="map-data">${JSON.stringify({ pins: pins.filter((p) => p.c), area: AREA }).replace(/</g, "\\u003c")}</script>`;
+<script type="application/json" id="map-data">${JSON.stringify({ pins: pins.filter((p) => p.c), cover: COVER }).replace(/</g, "\\u003c")}</script>`;
 }
 const allPins = () => TOWNS.map((t) => pinOf(t));
 const countyList = (c, open) => `<details class="county"${open ? " open" : ""}><summary>${esc(c.name)}${c.name === "Other" ? "" : " County"} <span>${c.towns.length}</span></summary><ul class="tlist">${c.towns.map((t) => `<li><a href="${townPath(t.slug)}">${esc(t.name)}</a></li>`).join("")}</ul></details>`;

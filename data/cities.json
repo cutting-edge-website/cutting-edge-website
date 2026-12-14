@@ -372,6 +372,16 @@
 ]
 },
 {
+"name": "Westlake",
+"county": "Cuyahoga",
+"type": "City",
+"slug": "westlake",
+"c": [
+41.4553,
+-81.9179
+]
+},
+{
 "name": "Bentleyville",
 "county": "Cuyahoga",
 "type": "Village",
@@ -572,6 +582,16 @@
 ]
 },
 {
+"name": "Olmsted Township",
+"county": "Cuyahoga",
+"type": "Township",
+"slug": "olmsted-township",
+"c": [
+41.399,
+-81.93
+]
+},
+{
 "name": "Eastlake",
 "county": "Lake",
 "type": "City",
@@ -609,6 +629,16 @@
 "c": [
 41.7051,
 -81.3604
+]
+},
+{
+"name": "Painesville",
+"county": "Lake",
+"type": "City",
+"slug": "painesville",
+"c": [
+41.7245,
+-81.2457
 ]
 },
 {
@@ -702,6 +732,16 @@
 ]
 },
 {
+"name": "Chardon",
+"county": "Geauga",
+"type": "City",
+"slug": "chardon",
+"c": [
+41.5814,
+-81.2009
+]
+},
+{
 "name": "South Russell",
 "county": "Geauga",
 "type": "Village",
@@ -719,6 +759,16 @@
 "c": [
 41.3895,
 -81.339
+]
+},
+{
+"name": "Chardon Township",
+"county": "Geauga",
+"type": "Township",
+"slug": "chardon-township",
+"c": [
+41.615,
+-81.195
 ]
 },
 {
@@ -752,6 +802,16 @@
 ]
 },
 {
+"name": "Akron",
+"county": "Summit",
+"type": "City",
+"slug": "akron",
+"c": [
+41.0814,
+-81.519
+]
+},
+{
 "name": "Barberton",
 "county": "Summit",
 "type": "City",
@@ -779,16 +839,6 @@
 "c": [
 41.1278,
 -81.6098
-]
-},
-{
-"name": "Green",
-"county": "Summit",
-"type": "City",
-"slug": "green",
-"c": [
-40.9459,
--81.4832
 ]
 },
 {
@@ -882,6 +932,16 @@
 ]
 },
 {
+"name": "Mogadore",
+"county": "Summit",
+"type": "Village",
+"slug": "mogadore",
+"c": [
+41.0464,
+-81.3979
+]
+},
+{
 "name": "Northfield",
 "county": "Summit",
 "type": "Village",
@@ -929,16 +989,6 @@
 "c": [
 41.1584,
 -81.4582
-]
-},
-{
-"name": "Bath Township",
-"county": "Summit",
-"type": "Township",
-"slug": "bath-township",
-"c": [
-41.1856,
--81.6371
 ]
 },
 {
@@ -1032,6 +1082,56 @@
 ]
 },
 {
+"name": "Wadsworth",
+"county": "Medina",
+"type": "City",
+"slug": "wadsworth",
+"c": [
+41.0256,
+-81.7299
+]
+},
+{
+"name": "Brunswick Hills Township",
+"county": "Medina",
+"type": "Township",
+"slug": "brunswick-hills-township",
+"c": [
+41.247,
+-81.885
+]
+},
+{
+"name": "Granger Township",
+"county": "Medina",
+"type": "Township",
+"slug": "granger-township",
+"c": [
+41.175,
+-81.75
+]
+},
+{
+"name": "Hinckley Township",
+"county": "Medina",
+"type": "Township",
+"slug": "hinckley-township",
+"c": [
+41.239,
+-81.745
+]
+},
+{
+"name": "Medina Township",
+"county": "Medina",
+"type": "Township",
+"slug": "medina-township",
+"c": [
+41.18,
+-81.86
+]
+},
+{
 "name": "Aurora",
 "county": "Portage",
 "type": "City",
@@ -1039,6 +1139,16 @@
 "c": [
 41.3176,
 -81.3454
+]
+},
+{
+"name": "Kent",
+"county": "Portage",
+"type": "City",
+"slug": "kent",
+"c": [
+41.1537,
+-81.3579
 ]
 },
 {

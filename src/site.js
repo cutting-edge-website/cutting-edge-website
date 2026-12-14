@@ -240,7 +240,7 @@
     var fig = el.closest('figure');
     if (!window.L) { if (fig) fig.hidden = true; return; } // map library didn't load: the town list still works
     var data; try { data = JSON.parse(dataEl.textContent); } catch (e) { data = []; }
-    var pins = Array.isArray(data) ? data : (data.pins || []), area = Array.isArray(data) ? [] : (data.area || []);
+    var pins = Array.isArray(data) ? data : (data.pins || []), area = Array.isArray(data) ? [] : (data.area || []), cover = Array.isArray(data) ? [] : (data.cover || []);
     if (!pins.length) { if (fig) fig.hidden = true; return; }
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     var map = window.L.map(el, { scrollWheelZoom: false, dragging: !touch, tap: false, zoomControl: true, attributionControl: true });
@@ -250,6 +250,12 @@
     }).addTo(map);
     var pts = [];
     if (area.length > 2) window.L.polygon(area, { color: '#f15a22', weight: 2, opacity: .8, fillColor: '#f15a22', fillOpacity: .16, interactive: false }).addTo(map);
+    if (cover.length) {
+      /* one circle per town, drawn solid in their own pane; the pane itself is see-through, so overlaps don't darken */
+      map.createPane('cover'); var cp = map.getPane('cover'); cp.style.zIndex = 350; cp.style.opacity = '.22'; cp.style.pointerEvents = 'none';
+      var rend = window.L.svg({ pane: 'cover' });
+      cover.forEach(function (c) { window.L.circle(c, { radius: 6200, stroke: false, fillColor: '#f15a22', fillOpacity: 1, interactive: false, renderer: rend, pane: 'cover' }).addTo(map); });
+    }
     pins.forEach(function (p) {
       var dot = !p.k && !p.me, sz = p.hq ? 38 : p.me ? 30 : dot ? 14 : 28;
       var icon = window.L.divIcon({ className: 'cepin' + (p.hq ? ' hq' : '') + (p.g ? ' grow' : '') + (dot ? ' dot' : '') + (p.me ? ' me' : ''), html: '<span>' + (p.k || '') + '</span>', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2], popupAnchor: [0, -sz / 2] });
